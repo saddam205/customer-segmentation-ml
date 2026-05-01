@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <title>Enhance Model - CRM AI</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root { --bg: #0b0f17; --card: #0f1724; --border: #1e2a3a; --accent: #3b82f6; }
+        body { background: var(--bg); color: #e6edf3; font-family: 'Inter', sans-serif; }
+        .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; }
+        .log-box { background: #000; height: 180px; overflow-y: auto; padding: 12px; border-radius: 6px; font-family: monospace; font-size: 0.85rem; border: 1px solid var(--border); }
+        .log-info { color: #3b82f6; } .log-success { color: #10b981; } .log-err { color: #ef4444; }
+    </style>
+</head>
+<body>
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card p-4">
+                <div class="d-flex justify-content-between mb-4">
+                    <h3><i class="fas fa-microchip me-2"></i>AI Model Enhancement</h3>
+                    <a href="/" class="btn btn-sm btn-outline-secondary">Back</a>
+                </div>
+
+                <div class="mb-4">
+                    <div class="d-flex justify-content-between mb-2">
+                        <span>Optimization Status</span>
+                        <span id="pct">0%</span>
+                    </div>
+                    <div class="progress" style="height: 10px; background: #1a2642;">
+                        <div id="bar" class="progress-bar progress-bar-striped progress-bar-animated" style="width: 0%"></div>
+                    </div>
+                </div>
+
+                <div class="log-box mb-4" id="logs">
+                    <div>[SYSTEM] Ready for PCA and GridSearchCV optimization.</div>
+                </div>
+
+                <div class="d-grid gap-2">
+                    <button id="runBtn" class="btn btn-primary btn-lg">Start Enhancement</button>
+                    <button id="resBtn" class="btn btn-success btn-lg" style="display:none;">View Evaluation</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const runBtn = document.getElementById('runBtn');
+    const logs = document.getElementById('logs');
+    const bar = document.getElementById('bar');
+
+    function addLog(txt, cls) {
+        const d = document.createElement('div');
+        d.className = cls;
+        d.innerHTML = `> ${txt}`;
+        logs.appendChild(d);
+        logs.scrollTop = logs.scrollHeight;
+    }
+
+    runBtn.onclick = async () => {
+        runBtn.disabled = true;
+        runBtn.innerHTML = '<span class="spinner-border spinner-border-sm"></span> Processing...';
+        addLog("Starting PCA transformation...", "log-info");
+        
+        let p = 0;
+        const timer = setInterval(() => { if(p < 90) { p += 2; bar.style.width = p+'%'; document.getElementById('pct').innerText = p+'%'; }}, 400);
+
+        try {
+            const r = await fetch('/enhance_model', { method: 'POST' });
+            const data = await r.json();
+            clearInterval(timer);
+
+            if(data.success) {
+                bar.style.width = '100%';
+                document.getElementById('pct').innerText = '100%';
+                addLog(`Success! New Accuracy: ${data.accuracy}`, "log-success");
+                runBtn.className = "btn btn-outline-success btn-lg";
+                runBtn.innerText = "Model Optimized";
+                document.getElementById('resBtn').style.display = 'block';
+            } else {
+                throw new Error(data.error || data.message);
+            }
+        } catch(e) {
+            clearInterval(timer);
+            addLog(e.message, "log-err");
+            runBtn.disabled = false;
+            runBtn.innerText = "Retry Enhancement";
+        }
+    };
+
+    document.getElementById('resBtn').onclick = () => window.location.href = '/evaluation';
+</script>
+</body>
+</html>

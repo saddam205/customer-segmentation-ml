@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VulnScanner | Security Dashboard</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css">
+    <style>
+        body { 
+            background-color: #0d1117; 
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+            min-height: 100vh;
+        }
+        .hero-section { 
+            background: linear-gradient(45deg, #161b22, #0d1117); 
+            border-bottom: 1px solid #30363d; 
+            padding: 80px 0 60px; 
+        }
+        .card { 
+            background-color: #161b22; 
+            border: 1px solid #30363d; 
+            border-radius: 12px; 
+            transition: all 0.3s ease; 
+            height: 100%;
+        }
+        .card:hover { 
+            transform: translateY(-5px); 
+            border-color: #58a6ff; 
+            box-shadow: 0 10px 20px rgba(88, 166, 255, 0.1);
+        }
+        .scan-input { 
+            background-color: #0d1117; 
+            border: 1px solid #30363d; 
+            color: #fff; 
+            border-radius: 8px 0 0 8px;
+        }
+        .scan-input:focus { 
+            background-color: #0d1117; 
+            color: #fff; 
+            border-color: #58a6ff; 
+            box-shadow: 0 0 0 0.25rem rgba(88, 166, 255, 0.25);
+        }
+        .history-item:hover { 
+            background-color: #1c2128; 
+            cursor: pointer; 
+        }
+        .alert-floating { 
+            position: fixed; 
+            top: 20px; 
+            right: 20px; 
+            z-index: 1050; 
+            min-width: 300px; 
+            max-width: 90vw;
+        }
+        .scan-btn {
+            border-radius: 0 8px 8px 0;
+        }
+        .stats-card {
+            background: linear-gradient(135deg, #161b22 0%, #0d1117 100%);
+            border: 1px solid #30363d;
+        }
+        .loading-spinner {
+            display: none;
+        }
+        .admin-badge {
+            background: linear-gradient(45deg, #ff6b6b, #ee5a24);
+            color: white;
+            font-size: 0.65rem;
+            padding: 0.2rem 0.5rem;
+        }
+        @media (max-width: 768px) {
+            .desktop-nav-text { display: none; }
+            .mobile-nav-icons { display: flex; }
+            .input-group-lg { flex-direction: column; }
+            .scan-input { border-radius: 8px 8px 0 0; margin-bottom: -1px; }
+            .scan-btn { border-radius: 0 0 8px 8px; width: 100%; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="alert-floating">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% if messages %}
+            {% for category, message in messages %}
+              <div class="alert alert-{{ category }} alert-dismissible fade show shadow animate__animated animate__fadeInRight" role="alert">
+                <i class="bi bi-{% if category == 'success' %}check-circle{% elif category == 'danger' %}exclamation-triangle{% else %}info-circle{% endif %} me-2"></i>
+                {{ message }}
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="alert" aria-label="Close"></button>
+              </div>
+            {% endfor %}
+          {% endif %}
+        {% endwith %}
+    </div>
+
+    <nav class="navbar navbar-expand-lg border-bottom border-secondary-subtle sticky-top" style="background-color: #0d1117ee; backdrop-filter: blur(10px);">
+        <div class="container">
+            <a class="navbar-brand fw-bold text-success" href="/">
+                <i class="bi bi-shield-lock-fill me-2"></i> 
+                <span>VulnScanner</span>
+            </a>
+            
+            <div class="d-flex align-items-center gap-3">
+                <a href="/scan-history" class="btn btn-sm btn-outline-secondary">
+                    <i class="bi bi-clock-history me-1"></i>
+                    <span class="desktop-nav-text">History</span>
+                </a>
+                {% if admin_logged_in %}
+                    <a href="/admin/dashboard" class="btn btn-sm btn-outline-warning">Admin Panel</a>
+                {% else %}
+                    <a href="/admin/login" class="btn btn-sm btn-outline-danger">Login</a>
+                {% endif %}
+            </div>
+        </div>
+    </nav>
+
+    <div class="hero-section text-center">
+        <div class="container">
+            <h1 class="display-5 fw-bold mb-3 text-white animate__animated animate__fadeInDown">
+                <i class="bi bi-bug-fill text-success me-2"></i>Target Reconnaissance
+            </h1>
+            <p class="lead text-secondary mb-4">Identify vulnerabilities and misconfigurations.</p>
+            
+            <div class="row justify-content-center mb-4">
+                <div class="col-md-10 col-lg-8">
+                    <form id="scanForm" action="/scan" method="POST" class="input-group input-group-lg shadow-sm">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <input type="url" name="url" class="form-control scan-input" placeholder="https://example.com" required>
+                        <button class="btn btn-success scan-btn" type="submit" id="scanButton">
+                            <span id="scanText">Launch Scan</span>
+                            <div class="loading-spinner spinner-border spinner-border-sm ms-2" role="status"></div>
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="container py-5">
+        <div class="row g-4">
+            {% if not websites %}
+                <div class="col-12 text-center py-5">
+                    <i class="bi bi-search text-secondary display-1 mb-3"></i>
+                    <h5 class="text-light">No scan history found</h5>
+                </div>
+            {% else %}
+                {% for site in websites %}
+                <div class="col-12 col-md-6 col-lg-4">
+                    <div class="card history-item" onclick="window.location='/results/{{ site[0] }}'">
+                        <div class="card-body">
+                            <h6 class="text-truncate text-light">{{ site[4] or "Untitled Target" }}</h6>
+                            <p class="small text-info text-truncate">{{ site[1] }}</p>
+                        </div>
+                        <div class="card-footer bg-transparent border-secondary-subtle">
+                            <span class="badge bg-{% if site[3] == 200 %}success{% else %}warning{% endif %}">
+                                Status: {{ site[3] }}
+                            </span>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            {% endif %}
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        document.getElementById('scanForm').addEventListener('submit', function() {
+            const btn = document.getElementById('scanButton');
+            const text = document.getElementById('scanText');
+            const spinner = document.querySelector('.loading-spinner');
+            
+            text.textContent = 'Scanning...';
+            spinner.style.display = 'inline-block';
+            btn.disabled = true;
+        });
+    </script>
+</body>
+</html>

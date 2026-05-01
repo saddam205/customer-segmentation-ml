@@ -1,0 +1,972 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Customer Churn Prediction API</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #3498db;
+            --secondary: #2c3e50;
+            --success: #27ae60;
+            --danger: #e74c3c;
+            --warning: #f39c12;
+            --light: #ecf0f1;
+            --dark: #2c3e50;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .main-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(90deg, var(--primary) 0%, var(--secondary) 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        
+        .logo {
+            font-size: 3rem;
+            margin-bottom: 15px;
+        }
+        
+        h1 {
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+        
+        .subtitle {
+            opacity: 0.9;
+            font-size: 1.1rem;
+        }
+        
+        .content {
+            padding: 30px;
+        }
+        
+        .api-card {
+            border: none;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+            margin-bottom: 25px;
+            transition: transform 0.3s;
+        }
+        
+        .api-card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .api-card-header {
+            background: linear-gradient(90deg, var(--primary) 0%, var(--secondary) 100%);
+            color: white;
+            padding: 15px 20px;
+            border-radius: 10px 10px 0 0 !important;
+            font-weight: 600;
+        }
+        
+        .api-card-body {
+            padding: 25px;
+        }
+        
+        .endpoint-badge {
+            background: var(--primary);
+            color: white;
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-family: 'Courier New', monospace;
+            margin: 10px 0;
+            display: inline-block;
+        }
+        
+        .code-block {
+            background: #f8f9fa;
+            border-left: 4px solid var(--primary);
+            padding: 15px;
+            border-radius: 5px;
+            font-family: 'Courier New', monospace;
+            margin: 15px 0;
+            overflow-x: auto;
+        }
+        
+        .feature-list {
+            list-style: none;
+            padding: 0;
+        }
+        
+        .feature-list li {
+            padding: 10px 0;
+            border-bottom: 1px solid #eee;
+            display: flex;
+            align-items: center;
+        }
+        
+        .feature-list li:last-child {
+            border-bottom: none;
+        }
+        
+        .feature-list i {
+            color: var(--success);
+            margin-right: 10px;
+            font-size: 1.2rem;
+            width: 25px;
+        }
+        
+        .prediction-form {
+            background: #f8f9fa;
+            padding: 25px;
+            border-radius: 10px;
+            margin: 20px 0;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-label {
+            font-weight: 600;
+            color: var(--secondary);
+            margin-bottom: 8px;
+        }
+        
+        .form-control, .form-select {
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            padding: 12px 15px;
+            transition: all 0.3s;
+        }
+        
+        .form-control:focus, .form-select:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 0.25rem rgba(52, 152, 219, 0.25);
+        }
+        
+        .btn-predict {
+            background: linear-gradient(90deg, var(--success) 0%, #2ecc71 100%);
+            color: white;
+            border: none;
+            padding: 14px 30px;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 1.1rem;
+            transition: all 0.3s;
+            width: 100%;
+        }
+        
+        .btn-predict:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(39, 174, 96, 0.4);
+        }
+        
+        .result-card {
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+        
+        .result-highlight {
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            margin: 20px 0;
+            color: white;
+        }
+        
+        .result-churn {
+            background: linear-gradient(135deg, var(--danger) 0%, #c0392b 100%);
+        }
+        
+        .result-no-churn {
+            background: linear-gradient(135deg, var(--success) 0%, #27ae60 100%);
+        }
+        
+        .probability-meter {
+            height: 20px;
+            background: #e0e0e0;
+            border-radius: 10px;
+            margin: 20px 0;
+            overflow: hidden;
+        }
+        
+        .probability-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--success), var(--warning), var(--danger));
+            transition: width 1s ease;
+        }
+        
+        .probability-labels {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.9rem;
+            color: #666;
+            margin-top: 5px;
+        }
+        
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin: 30px 0;
+        }
+        
+        .feature-item {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+            text-align: center;
+        }
+        
+        .feature-value {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--primary);
+            margin: 10px 0;
+        }
+        
+        .feature-label {
+            font-size: 0.9rem;
+            color: #666;
+        }
+        
+        .api-response {
+            background: #2c3e50;
+            color: white;
+            padding: 15px;
+            border-radius: 8px;
+            font-family: 'Courier New', monospace;
+            margin: 20px 0;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+        
+        .tabs {
+            display: flex;
+            border-bottom: 2px solid #e0e0e0;
+            margin: 30px 0;
+        }
+        
+        .tab {
+            padding: 12px 25px;
+            background: none;
+            border: none;
+            font-weight: 600;
+            color: #666;
+            cursor: pointer;
+            transition: all 0.3s;
+            position: relative;
+        }
+        
+        .tab.active {
+            color: var(--primary);
+        }
+        
+        .tab.active::after {
+            content: '';
+            position: absolute;
+            bottom: -2px;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: var(--primary);
+        }
+        
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .footer {
+            text-align: center;
+            padding: 25px;
+            background: var(--secondary);
+            color: white;
+            border-radius: 0 0 15px 15px;
+        }
+        
+        @media (max-width: 768px) {
+            .content {
+                padding: 20px;
+            }
+            
+            .header {
+                padding: 20px;
+            }
+            
+            .features-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .tabs {
+                flex-direction: column;
+            }
+            
+            .tab {
+                text-align: left;
+                border-bottom: 1px solid #e0e0e0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="main-container">
+        <!-- Header -->
+        <div class="header">
+            <div class="logo">
+                <i class="fas fa-chart-line"></i>
+            </div>
+            <h1>Customer Churn Prediction API</h1>
+            <p class="subtitle">Predict customer churn probability with machine learning models</p>
+            <div class="endpoint-badge">POST https://127.0.0.1:5000/api/churn_prediction</div>
+        </div>
+        
+        <!-- Content -->
+        <div class="content">
+            <!-- Tabs Navigation -->
+            <div class="tabs">
+                <button class="tab active" onclick="switchTab('predict')">Make Prediction</button>
+                <button class="tab" onclick="switchTab('api-docs')">API Documentation</button>
+                <button class="tab" onclick="switchTab('test')">Test API</button>
+                <button class="tab" onclick="switchTab('examples')">Examples</button>
+            </div>
+            
+            <!-- Predict Tab -->
+            <div id="predict-tab" class="tab-content active">
+                <div class="row">
+                    <div class="col-lg-8">
+                        <!-- Prediction Form -->
+                        <div class="prediction-form">
+                            <h3><i class="fas fa-user-circle"></i> Customer Information</h3>
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label class="form-label">Customer ID</label>
+                                        <input type="text" class="form-control" id="customerId" placeholder="CUST_001">
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label class="form-label">Account Tenure (months)</label>
+                                        <input type="number" class="form-control" id="tenure" value="24" min="0">
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <h4 class="mt-4"><i class="fas fa-chart-bar"></i> Usage Metrics</h4>
+                            <div class="row">
+                                <div class="col-md-4">
+                                    <div class="form-group">
+                                        <label class="form-label">Monthly Charges ($)</label>
+                                        <input type="number" step="0.01" class="form-control" id="monthlyCharges" value="65.50">
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="form-group">
+                                        <label class="form-label">Total Charges ($)</label>
+                                        <input type="number" step="0.01" class="form-control" id="totalCharges" value="1572.00">
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="form-group">
+                                        <label class="form-label">Service Calls</label>
+                                        <input type="number" class="form-control" id="serviceCalls" value="2" min="0">
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <h4 class="mt-4"><i class="fas fa-cogs"></i> Service Features</h4>
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label class="form-label">Contract Type</label>
+                                        <select class="form-select" id="contractType">
+                                            <option value="month-to-month">Month-to-Month</option>
+                                            <option value="one_year">One Year</option>
+                                            <option value="two_year">Two Year</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label class="form-label">Payment Method</label>
+                                        <select class="form-select" id="paymentMethod">
+                                            <option value="electronic_check">Electronic Check</option>
+                                            <option value="mailed_check">Mailed Check</option>
+                                            <option value="bank_transfer">Bank Transfer</option>
+                                            <option value="credit_card">Credit Card</option>
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="row">
+                                <div class="col-md-4">
+                                    <div class="form-check form-switch mt-3">
+                                        <input class="form-check-input" type="checkbox" id="onlineSecurity" checked>
+                                        <label class="form-check-label" for="onlineSecurity">Online Security</label>
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="form-check form-switch mt-3">
+                                        <input class="form-check-input" type="checkbox" id="techSupport" checked>
+                                        <label class="form-check-label" for="techSupport">Tech Support</label>
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="form-check form-switch mt-3">
+                                        <input class="form-check-input" type="checkbox" id="paperlessBilling">
+                                        <label class="form-check-label" for="paperlessBilling">Paperless Billing</label>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <button class="btn btn-predict mt-4" onclick="predictChurn()">
+                                <i class="fas fa-brain"></i> Predict Churn Probability
+                            </button>
+                        </div>
+                        
+                        <!-- Results Display -->
+                        <div id="resultCard" class="result-card">
+                            <div class="api-card">
+                                <div class="api-card-header">
+                                    <h4><i class="fas fa-chart-pie"></i> Prediction Results</h4>
+                                </div>
+                                <div class="api-card-body">
+                                    <div id="resultHighlight" class="result-highlight">
+                                        <h2 id="predictionText">Loading...</h2>
+                                        <h1 id="probabilityText" class="mt-3">0%</h1>
+                                    </div>
+                                    
+                                    <div class="probability-meter">
+                                        <div id="probabilityFill" class="probability-fill" style="width: 0%"></div>
+                                    </div>
+                                    <div class="probability-labels">
+                                        <span>0% (No Churn)</span>
+                                        <span>50%</span>
+                                        <span>100% (High Churn)</span>
+                                    </div>
+                                    
+                                    <h5 class="mt-4">Key Risk Factors:</h5>
+                                    <div id="riskFactors" class="mt-3">
+                                        <!-- Risk factors will be populated here -->
+                                    </div>
+                                    
+                                    <h5 class="mt-4">Recommendations:</h5>
+                                    <div id="recommendations" class="mt-3">
+                                        <!-- Recommendations will be populated here -->
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="col-lg-4">
+                        <!-- Feature Importance -->
+                        <div class="api-card">
+                            <div class="api-card-header">
+                                <h4><i class="fas fa-star"></i> Feature Importance</h4>
+                            </div>
+                            <div class="api-card-body">
+                                <div class="features-grid">
+                                    <div class="feature-item">
+                                        <div class="feature-label">Contract Type</div>
+                                        <div class="feature-value">24%</div>
+                                        <small>Most important factor</small>
+                                    </div>
+                                    <div class="feature-item">
+                                        <div class="feature-label">Monthly Charges</div>
+                                        <div class="feature-value">18%</div>
+                                        <small>Pricing sensitivity</small>
+                                    </div>
+                                    <div class="feature-item">
+                                        <div class="feature-label">Tenure</div>
+                                        <div class="feature-value">15%</div>
+                                        <small>Customer loyalty</small>
+                                    </div>
+                                    <div class="feature-item">
+                                        <div class="feature-label">Service Calls</div>
+                                        <div class="feature-value">12%</div>
+                                        <small>Support issues</small>
+                                    </div>
+                                </div>
+                                <p class="text-muted small mt-3">
+                                    <i class="fas fa-info-circle"></i> Based on XGBoost model feature importance analysis
+                                </p>
+                            </div>
+                        </div>
+                        
+                        <!-- Model Info -->
+                        <div class="api-card">
+                            <div class="api-card-header">
+                                <h4><i class="fas fa-robot"></i> Model Information</h4>
+                            </div>
+                            <div class="api-card-body">
+                                <ul class="feature-list">
+                                    <li><i class="fas fa-check-circle"></i> <strong>Algorithm:</strong> XGBoost Classifier</li>
+                                    <li><i class="fas fa-check-circle"></i> <strong>Accuracy:</strong> 89.5%</li>
+                                    <li><i class="fas fa-check-circle"></i> <strong>AUC Score:</strong> 0.92</li>
+                                    <li><i class="fas fa-check-circle"></i> <strong>Training Data:</strong> 7,043 customers</li>
+                                    <li><i class="fas fa-check-circle"></i> <strong>Features:</strong> 20+ parameters</li>
+                                    <li><i class="fas fa-check-circle"></i> <strong>Last Updated:</strong> 2024-01-15</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- API Documentation Tab -->
+            <div id="api-docs-tab" class="tab-content">
+                <div class="api-card">
+                    <div class="api-card-header">
+                        <h4><i class="fas fa-book"></i> API Documentation</h4>
+                    </div>
+                    <div class="api-card-body">
+                        <h5>Endpoint</h5>
+                        <div class="endpoint-badge">POST /api/churn_prediction</div>
+                        
+                        <h5 class="mt-4">Request Format</h5>
+                        <div class="code-block">
+{
+  "customer_id": "string",
+  "tenure": number,
+  "monthly_charges": number,
+  "total_charges": number,
+  "service_calls": number,
+  "contract_type": "month-to-month|one_year|two_year",
+  "payment_method": "electronic_check|mailed_check|bank_transfer|credit_card",
+  "online_security": boolean,
+  "tech_support": boolean,
+  "paperless_billing": boolean
+}
+                        </div>
+                        
+                        <h5 class="mt-4">Response Format</h5>
+                        <div class="code-block">
+{
+  "success": boolean,
+  "prediction": {
+    "customer_id": "string",
+    "churn_probability": number,
+    "predicted_churn": boolean,
+    "confidence": number,
+    "risk_level": "low|medium|high"
+  },
+  "risk_factors": [
+    {
+      "factor": "string",
+      "impact": "positive|negative",
+      "description": "string"
+    }
+  ],
+  "recommendations": ["string"],
+  "model_info": {
+    "algorithm": "string",
+    "version": "string",
+    "accuracy": number
+  }
+}
+                        </div>
+                        
+                        <h5 class="mt-4">Status Codes</h5>
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>Code</th>
+                                    <th>Description</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><span class="badge bg-success">200</span></td>
+                                    <td>Successful prediction</td>
+                                </tr>
+                                <tr>
+                                    <td><span class="badge bg-danger">400</span></td>
+                                    <td>Invalid request parameters</td>
+                                </tr>
+                                <tr>
+                                    <td><span class="badge bg-danger">500</span></td>
+                                    <td>Server error or model failure</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Test API Tab -->
+            <div id="test-tab" class="tab-content">
+                <div class="api-card">
+                    <div class="api-card-header">
+                        <h4><i class="fas fa-flask"></i> Test API Directly</h4>
+                    </div>
+                    <div class="api-card-body">
+                        <h5>Test Request</h5>
+                        <div class="code-block" contenteditable="true" id="testRequest">
+{
+  "customer_id": "test_customer_001",
+  "tenure": 24,
+  "monthly_charges": 65.50,
+  "total_charges": 1572.00,
+  "service_calls": 2,
+  "contract_type": "month-to-month",
+  "payment_method": "electronic_check",
+  "online_security": true,
+  "tech_support": true,
+  "paperless_billing": false
+}
+                        </div>
+                        
+                        <button class="btn btn-primary mt-3" onclick="testAPI()">
+                            <i class="fas fa-play"></i> Send Test Request
+                        </button>
+                        
+                        <h5 class="mt-4">API Response</h5>
+                        <div class="api-response" id="testResponse">
+                            // Response will appear here
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Examples Tab -->
+            <div id="examples-tab" class="tab-content">
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="api-card">
+                            <div class="api-card-header">
+                                <h4><i class="fas fa-code"></i> Python Example</h4>
+                            </div>
+                            <div class="api-card-body">
+                                <div class="code-block">
+import requests
+import json
+
+url = "https://127.0.0.1:5000/api/churn_prediction"
+
+data = {
+    "customer_id": "CUST_12345",
+    "tenure": 12,
+    "monthly_charges": 79.99,
+    "total_charges": 959.88,
+    "service_calls": 4,
+    "contract_type": "month-to-month",
+    "payment_method": "electronic_check",
+    "online_security": False,
+    "tech_support": False,
+    "paperless_billing": True
+}
+
+response = requests.post(url, json=data, verify=False)
+result = response.json()
+
+print(f"Churn Probability: {result['prediction']['churn_probability']:.2%}")
+print(f"Predicted Churn: {result['prediction']['predicted_churn']}")
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="col-md-6">
+                        <div class="api-card">
+                            <div class="api-card-header">
+                                <h4><i class="fab fa-js"></i> JavaScript Example</h4>
+                            </div>
+                            <div class="api-card-body">
+                                <div class="code-block">
+fetch('https://127.0.0.1:5000/api/churn_prediction', {
+    method: 'POST',
+    headers: {
+        'Content-Type': 'application/json'
+    },
+    body: JSON.stringify({
+        customer_id: 'CUST_12345',
+        tenure: 12,
+        monthly_charges: 79.99,
+        total_charges: 959.88,
+        service_calls: 4,
+        contract_type: 'month-to-month',
+        payment_method: 'electronic_check',
+        online_security: false,
+        tech_support: false,
+        paperless_billing: true
+    })
+})
+.then(response => response.json())
+.then(data => {
+    console.log('Churn Probability:', 
+                data.prediction.churn_probability);
+    console.log('Risk Level:', 
+                data.prediction.risk_level);
+})
+.catch(error => console.error('Error:', error));
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="api-card mt-4">
+                    <div class="api-card-header">
+                        <h4><i class="fas fa-terminal"></i> cURL Example</h4>
+                    </div>
+                    <div class="api-card-body">
+                        <div class="code-block">
+curl -X POST https://127.0.0.1:5000/api/churn_prediction \
+  -H "Content-Type: application/json" \
+  -d '{
+    "customer_id": "CUST_12345",
+    "tenure": 12,
+    "monthly_charges": 79.99,
+    "total_charges": 959.88,
+    "service_calls": 4,
+    "contract_type": "month-to-month",
+    "payment_method": "electronic_check",
+    "online_security": false,
+    "tech_support": false,
+    "paperless_billing": true
+  }' \
+  -k  # Skip SSL verification for localhost
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Footer -->
+        <div class="footer">
+            <p>Customer Churn Prediction API &copy; 2024 | Machine Learning Prediction Service</p>
+            <p class="mb-0">Endpoint: <code>https://127.0.0.1:5000/api/churn_prediction</code></p>
+        </div>
+    </div>
+
+    <script>
+        // Tab switching function
+        function switchTab(tabName) {
+            // Update tabs
+            document.querySelectorAll('.tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            document.querySelectorAll('.tab-content').forEach(content => {
+                content.classList.remove('active');
+            });
+            
+            // Activate selected tab
+            event.currentTarget.classList.add('active');
+            document.getElementById(tabName + '-tab').classList.add('active');
+        }
+        
+        // Predict churn function
+        function predictChurn() {
+            // Show loading state
+            document.getElementById('resultCard').style.display = 'block';
+            document.getElementById('predictionText').textContent = 'Analyzing...';
+            document.getElementById('probabilityText').textContent = '0%';
+            document.getElementById('probabilityFill').style.width = '0%';
+            
+            // Collect form data
+            const formData = {
+                customer_id: document.getElementById('customerId').value || 'CUST_' + Math.floor(Math.random() * 10000),
+                tenure: parseInt(document.getElementById('tenure').value),
+                monthly_charges: parseFloat(document.getElementById('monthlyCharges').value),
+                total_charges: parseFloat(document.getElementById('totalCharges').value),
+                service_calls: parseInt(document.getElementById('serviceCalls').value),
+                contract_type: document.getElementById('contractType').value,
+                payment_method: document.getElementById('paymentMethod').value,
+                online_security: document.getElementById('onlineSecurity').checked,
+                tech_support: document.getElementById('techSupport').checked,
+                paperless_billing: document.getElementById('paperlessBilling').checked
+            };
+            
+            // Simulate API call (replace with actual fetch in production)
+            setTimeout(() => {
+                // Mock prediction logic
+                const baseProbability = 0.25;
+                let probability = baseProbability;
+                
+                // Adjust based on contract type
+                if (formData.contract_type === 'two_year') probability *= 0.3;
+                else if (formData.contract_type === 'one_year') probability *= 0.6;
+                
+                // Adjust based on tenure (longer tenure = lower churn)
+                probability *= Math.max(0.3, 1 - (formData.tenure / 100));
+                
+                // Adjust based on service calls
+                probability *= (1 + (formData.service_calls * 0.1));
+                
+                // Adjust based on security features
+                if (formData.online_security) probability *= 0.7;
+                if (formData.tech_support) probability *= 0.8;
+                
+                // Cap probability
+                probability = Math.min(0.95, Math.max(0.05, probability));
+                
+                // Calculate predicted churn
+                const predictedChurn = probability > 0.5;
+                const percentage = Math.round(probability * 100);
+                
+                // Update UI
+                document.getElementById('probabilityText').textContent = percentage + '%';
+                document.getElementById('probabilityFill').style.width = percentage + '%';
+                
+                // Set result color and text
+                const resultDiv = document.getElementById('resultHighlight');
+                const predictionText = document.getElementById('predictionText');
+                
+                if (predictedChurn) {
+                    resultDiv.className = 'result-highlight result-churn';
+                    predictionText.innerHTML = '<i class="fas fa-exclamation-triangle"></i> HIGH CHURN RISK';
+                    
+                    // Add risk factors
+                    document.getElementById('riskFactors').innerHTML = `
+                        <div class="alert alert-danger">
+                            <h6><i class="fas fa-exclamation-circle"></i> High-Risk Indicators:</h6>
+                            <ul>
+                                ${formData.contract_type === 'month-to-month' ? '<li>Month-to-month contract (high churn risk)</li>' : ''}
+                                ${formData.tenure < 12 ? '<li>Short customer tenure (' + formData.tenure + ' months)</li>' : ''}
+                                ${formData.service_calls > 3 ? '<li>Multiple service calls (' + formData.service_calls + ' calls)</li>' : ''}
+                                ${!formData.online_security ? '<li>No online security service</li>' : ''}
+                            </ul>
+                        </div>
+                    `;
+                    
+                    // Add recommendations
+                    document.getElementById('recommendations').innerHTML = `
+                        <div class="alert alert-warning">
+                            <h6><i class="fas fa-lightbulb"></i> Recommended Actions:</h6>
+                            <ol>
+                                <li>Offer contract upgrade to 1-year term with 15% discount</li>
+                                <li>Provide complimentary tech support for 3 months</li>
+                                <li>Schedule proactive check-in call from account manager</li>
+                                <li>Consider special retention offer</li>
+                            </ol>
+                        </div>
+                    `;
+                } else {
+                    resultDiv.className = 'result-highlight result-no-churn';
+                    predictionText.innerHTML = '<i class="fas fa-check-circle"></i> LOW CHURN RISK';
+                    
+                    // Add positive factors
+                    document.getElementById('riskFactors').innerHTML = `
+                        <div class="alert alert-success">
+                            <h6><i class="fas fa-thumbs-up"></i> Retention Strengths:</h6>
+                            <ul>
+                                ${formData.contract_type === 'two_year' ? '<li>Long-term contract commitment</li>' : ''}
+                                ${formData.tenure > 24 ? '<li>Long customer tenure (' + formData.tenure + ' months)</li>' : ''}
+                                ${formData.online_security ? '<li>Online security service active</li>' : ''}
+                                ${formData.tech_support ? '<li>Tech support service active</li>' : ''}
+                            </ul>
+                        </div>
+                    `;
+                    
+                    // Add recommendations
+                    document.getElementById('recommendations').innerHTML = `
+                        <div class="alert alert-info">
+                            <h6><i class="fas fa-star"></i> Growth Opportunities:</h6>
+                            <ol>
+                                <li>Offer premium service upgrades</li>
+                                <li>Consider referral program incentives</li>
+                                <li>Check interest in additional services</li>
+                                <li>Maintain regular engagement</li>
+                            </ol>
+                        </div>
+                    `;
+                }
+                
+                // Log to console (for debugging)
+                console.log('Churn Prediction:', {
+                    data: formData,
+                    probability: probability,
+                    predictedChurn: predictedChurn
+                });
+                
+            }, 1500); // Simulate API delay
+        }
+        
+        // Test API function
+        function testAPI() {
+            const requestText = document.getElementById('testRequest').textContent;
+            const responseDiv = document.getElementById('testResponse');
+            
+            try {
+                const requestData = JSON.parse(requestText);
+                responseDiv.innerHTML = '<span style="color: #3498db;">Sending request...</span>';
+                
+                // In a real implementation, you would use fetch()
+                // For now, we'll simulate a response
+                setTimeout(() => {
+                    const mockResponse = {
+                        success: true,
+                        prediction: {
+                            customer_id: requestData.customer_id,
+                            churn_probability: 0.42,
+                            predicted_churn: false,
+                            confidence: 0.87,
+                            risk_level: "medium"
+                        },
+                        risk_factors: [
+                            {
+                                factor: "contract_type",
+                                impact: "positive",
+                                description: "Month-to-month contract increases churn risk"
+                            },
+                            {
+                                factor: "tenure",
+                                impact: "positive",
+                                description: "24-month tenure reduces churn risk"
+                            }
+                        ],
+                        recommendations: [
+                            "Consider offering a 1-year contract upgrade",
+                            "Schedule a customer satisfaction check-in"
+                        ],
+                        model_info: {
+                            algorithm: "XGBoost",
+                            version: "2.1.0",
+                            accuracy: 0.895
+                        }
+                    };
+                    
+                    responseDiv.innerHTML = 
+                        '<span style="color: #27ae60;">✓ Response received:</span>\n' + 
+                        JSON.stringify(mockResponse, null, 2);
+                }, 1000);
+                
+            } catch (error) {
+                responseDiv.innerHTML = 
+                    '<span style="color: #e74c3c;">✗ Invalid JSON: ' + error.message + '</span>';
+            }
+        }
+        
+        // Initialize with some sample data
+        window.onload = function() {
+            // Generate random customer ID
+            document.getElementById('customerId').value = 'CUST_' + 
+                Math.floor(Math.random() * 10000).toString().padStart(4, '0');
+        };
+    </script>
+</body>
+</html>

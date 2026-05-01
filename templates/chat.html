@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Reasoning Chatboat</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    <style>
+      :root {
+        color-scheme: dark;
+        --bg: #030712;
+        --panel: #0e1420;
+        --panel-light: #172033;
+        --text: #e5eaf7;
+        --muted: #8ea0be;
+        --accent: #3b82f6;
+        --success: #10b981;
+        --border: rgba(255, 255, 255, 0.08);
+        font-family: 'Inter', 'Segoe UI', system-ui, sans-serif;
+      }
+
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--text);
+      }
+
+      .page { min-height: 100vh; display: flex; justify-content: center; align-items: stretch; padding: 32px; }
+      .chat-surface {
+        width: min(1100px, 100%);
+        background: var(--panel);
+        border-radius: 24px;
+        box-shadow: 0 40px 80px rgba(0, 0, 0, 0.45);
+        overflow: hidden;
+        display: grid;
+        grid-template-columns: 2fr 1fr;
+      }
+
+      .left-pane {
+        background: linear-gradient(180deg, rgba(59, 130, 246, 0.15), transparent 70%), var(--panel);
+        padding: 32px;
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+      }
+
+      .chat-header { display: flex; justify-content: space-between; align-items: center; }
+      .chat-header h1 { margin: 0; font-size: 1.75rem; letter-spacing: 0.4px; }
+      .badge { padding: 6px 14px; border-radius: 999px; background: rgba(59,130,246,0.2); border: 1px solid var(--border); font-size: 0.85rem; }
+
+      .chat-window {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+        overflow: hidden;
+      }
+
+      .messages {
+        flex: 1;
+        overflow-y: auto;
+        padding-right: 6px;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+
+      .message {
+        padding: 14px 16px;
+        border-radius: 12px;
+        border: 1px solid var(--border);
+        background: var(--panel-light);
+        max-width: 90%;
+        line-height: 1.5;
+        position: relative;
+      }
+
+      .message.user { align-self: flex-end; background: rgba(16, 185, 129, 0.08); border-color: rgba(16, 185, 129, 0.4); }
+      .message.ai { align-self: flex-start; }
+      .message p { margin: 0; }
+
+      .input-row { display: flex; gap: 12px; }
+      .input-row input {
+        flex: 1;
+        padding: 14px 16px;
+        border-radius: 12px;
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        background: var(--panel-light);
+        color: var(--text);
+        font-size: 1rem;
+      }
+
+      .input-row button {
+        border: none;
+        border-radius: 12px;
+        padding: 0 24px;
+        background: var(--accent);
+        color: white;
+        font-weight: 600;
+        letter-spacing: 0.5px;
+        cursor: pointer;
+        transition: transform 0.2s ease;
+      }
+
+      .input-row button:active { transform: translateY(2px); }
+
+      .right-pane {
+        background: var(--panel-light);
+        padding: 32px;
+        border-left: 1px solid var(--border);
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+      }
+
+      .pipeline-step {
+        background: rgba(255, 255, 255, 0.02);
+        padding: 14px 16px;
+        border-radius: 10px;
+        border: 1px solid rgba(255, 255, 255, 0.05);
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+
+      .pipeline-step span { display: inline-flex; align-items: center; gap: 6px; }
+      .pipeline-step i { color: var(--accent); }
+
+      .context-list { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 12px; }
+      .context-item {
+        padding: 12px;
+        border-radius: 10px;
+        border: 1px dashed rgba(255, 255, 255, 0.2);
+        background: rgba(255, 255, 255, 0.02);
+        font-size: 0.9rem;
+        line-height: 1.4;
+      }
+
+      .status-chip { font-size: 0.8rem; padding: 4px 10px; border-radius: 999px; border: 1px solid rgba(255, 255, 255, 0.4); }
+      .status-chip.ready { border-color: var(--success); color: var(--success); }
+
+      .context-header { display: flex; justify-content: space-between; align-items: center; font-size: 0.9rem; color: var(--muted); }
+
+      @media (max-width: 960px) {
+        .chat-surface { grid-template-columns: 1fr; }
+        .right-pane { border-left: none; }
+        .input-row { flex-direction: column; }
+        .input-row button { width: 100%; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="page">
+      <div class="chat-surface">
+        <section class="left-pane">
+          <div class="chat-header">
+            <h1>Redis Reasoning Chat</h1>
+            <span class="badge">/api/chat</span>
+          </div>
+          <div class="chat-window">
+            <div class="messages" id="messages"></div>
+            <form id="chatForm" class="input-row">
+              <input id="chatInput" placeholder="Ask an AI question that needs domain context..." autocomplete="off" />
+              <button type="submit"><i class="fas fa-paper-plane"></i> Send</button>
+            </form>
+          </div>
+        </section>
+        <section class="right-pane">
+          <div>
+            <div class="context-header">
+              <div>
+                <strong>Pipeline snapshot</strong>
+                <p style="margin:4px 0 0; color: var(--muted); font-size: 0.85rem;">Touch the boat → /api/chat → Redis-first RAG → GPT-3.5</p>
+              </div>
+              <div class="status-chip ready">Redis-aware</div>
+            </div>
+            <div class="pipeline-step">
+              <span><i class="fas fa-hand-point-right"></i>1. User query enters Chat UI</span>
+            </div>
+            <div class="pipeline-step">
+              <span><i class="fas fa-network-wired"></i>2. Flask POST /api/chat</span>
+            </div>
+            <div class="pipeline-step">
+              <span><i class="fas fa-waveform-path"></i>3. Generate OpenAI embedding</span>
+            </div>
+            <div class="pipeline-step">
+              <span><i class="fas fa-database"></i>4. Redis Vector Search (HNSW KNN)</span>
+            </div>
+            <div class="pipeline-step">
+              <span><i class="fas fa-sparkles"></i>5. Assemble RAG context</span>
+            </div>
+            <div class="pipeline-step">
+              <span><i class="fas fa-brain"></i>6. GPT-3.5 uses context + question</span>
+            </div>
+            <div class="pipeline-step">
+              <span><i class="fas fa-comments"></i>7. Response returned to UI</span>
+            </div>
+          </div>
+          <div>
+            <div class="context-header">
+              <strong>Redis context</strong>
+              <span class="status-chip" id="redisStatus">idle</span>
+            </div>
+            <ul class="context-list" id="contextList"></ul>
+          </div>
+        </section>
+      </div>
+    </div>
+    <script>
+      const messages = document.getElementById('messages');
+      const contextList = document.getElementById('contextList');
+      const redisStatus = document.getElementById('redisStatus');
+
+      function appendMessage(role, text) {
+        const wrapper = document.createElement('div');
+        wrapper.className = `message ${role}`;
+        const bubble = document.createElement('p');
+        bubble.textContent = text;
+        wrapper.appendChild(bubble);
+        messages.appendChild(wrapper);
+        messages.scrollTop = messages.scrollHeight;
+      }
+
+      function renderContext(chunks) {
+        contextList.innerHTML = '';
+        if (!chunks || chunks.length === 0) {
+          const li = document.createElement('li');
+          li.className = 'context-item';
+          li.textContent = 'No Redis context returned; fallback to vanilla completion.';
+          contextList.appendChild(li);
+          redisStatus.textContent = 'empty';
+          return;
+        }
+        redisStatus.textContent = 'populated';
+        chunks.forEach(chunk => {
+          const li = document.createElement('li');
+          li.className = 'context-item';
+          li.innerHTML = `<strong>${chunk.source || 'source unknown'}</strong><br>${chunk.content}`;
+          contextList.appendChild(li);
+        });
+      }
+
+      document.getElementById('chatForm').addEventListener('submit', async (event) => {
+        event.preventDefault();
+        const input = document.getElementById('chatInput');
+        const message = input.value.trim();
+        if (!message) return;
+        appendMessage('user', message);
+        input.value = '';
+
+        appendMessage('ai', 'Thinking through the Redis reasoning pipeline...');
+        try {
+          const response = await fetch('/api/chat', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ message })
+          });
+          const data = await response.json();
+          if (!response.ok) throw new Error(data.error || 'Unknown error');
+          const lastAi = messages.querySelector('.message.ai:last-child');
+          if (lastAi) lastAi.remove();
+          appendMessage('ai', data.message || 'No response returned.');
+          renderContext(data.context || []);
+        } catch (error) {
+          const lastAi = messages.querySelector('.message.ai:last-child');
+          if (lastAi) lastAi.remove();
+          appendMessage('ai', `Error: ${error.message}`);
+          renderContext([]);
+        }
+      });
+    </script>
+  </body>
+</html>

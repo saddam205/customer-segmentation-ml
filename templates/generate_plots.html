@@ -1,0 +1,749 @@
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+    <title>Advanced Plots - Customer Segmentation</title>
+    
+    <!-- Bootstrap 5 Dark Theme -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --dark-bg: #1a1a1a;
+            --dark-card: #2d2d2d;
+            --dark-border: #404040;
+            --accent-primary: #4361ee;
+            --accent-success: #06d6a0;
+            --accent-warning: #ffb703;
+            --accent-danger: #ef476f;
+            --accent-purple: #9d4edd;
+            --accent-pink: #ff70a6;
+            --text-primary: #ffffff;
+            --text-secondary: #b0b0b0;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--dark-bg);
+            color: var(--text-primary);
+            min-height: 100vh;
+            padding-bottom: 70px;
+        }
+
+        .navbar {
+            background-color: var(--dark-card) !important;
+            border-bottom: 1px solid var(--dark-border);
+            padding: 12px 16px;
+        }
+
+        .navbar-brand {
+            font-weight: 600;
+            font-size: 1.25rem;
+            color: var(--text-primary) !important;
+        }
+
+        .back-btn {
+            color: var(--text-primary);
+            font-size: 1.5rem;
+            text-decoration: none;
+            margin-right: 12px;
+        }
+
+        .card {
+            background-color: var(--dark-card);
+            border: 1px solid var(--dark-border);
+            border-radius: 16px;
+            margin-bottom: 16px;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.3);
+        }
+
+        .card-header {
+            background-color: rgba(0,0,0,0.2);
+            border-bottom: 1px solid var(--dark-border);
+            padding: 16px;
+            font-weight: 600;
+            border-radius: 16px 16px 0 0 !important;
+        }
+
+        .card-body {
+            padding: 20px;
+        }
+
+        .btn {
+            border-radius: 12px;
+            padding: 14px 20px;
+            font-weight: 600;
+            font-size: 16px;
+            transition: all 0.2s;
+        }
+
+        .btn-primary {
+            background-color: var(--accent-primary);
+            border: none;
+        }
+
+        .btn-success {
+            background-color: var(--accent-success);
+            border: none;
+            color: #000;
+        }
+
+        .btn-purple {
+            background-color: var(--accent-purple);
+            border: none;
+            color: white;
+        }
+
+        .btn-pink {
+            background-color: var(--accent-pink);
+            border: none;
+            color: #000;
+        }
+
+        .plot-card {
+            cursor: pointer;
+            height: 100%;
+        }
+
+        .plot-preview {
+            width: 100%;
+            height: 180px;
+            object-fit: cover;
+            border-radius: 12px;
+            background-color: var(--dark-bg);
+            border: 1px solid var(--dark-border);
+        }
+
+        .plot-placeholder {
+            width: 100%;
+            height: 180px;
+            background: linear-gradient(135deg, #2d2d2d, #1a1a1a);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-secondary);
+            border: 1px solid var(--dark-border);
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .metric-card {
+            background: linear-gradient(135deg, rgba(67, 97, 238, 0.1), rgba(6, 214, 160, 0.1));
+            border-left: 4px solid var(--accent-primary);
+            border-radius: 12px;
+            padding: 16px;
+        }
+
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background-color: var(--dark-card);
+            border-top: 1px solid var(--dark-border);
+            display: flex;
+            justify-content: space-around;
+            padding: 8px 0;
+            z-index: 1000;
+        }
+
+        .nav-item {
+            text-align: center;
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 12px;
+            flex: 1;
+        }
+
+        .nav-item i {
+            font-size: 20px;
+            display: block;
+            margin-bottom: 2px;
+        }
+
+        .nav-item.active {
+            color: var(--accent-primary);
+        }
+
+        .spinner-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: rgba(0,0,0,0.7);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 2000;
+        }
+
+        .spinner-container {
+            background-color: var(--dark-card);
+            padding: 30px;
+            border-radius: 20px;
+            text-align: center;
+            max-width: 300px;
+        }
+
+        .badge-exists {
+            background-color: var(--accent-success);
+            color: #000;
+            padding: 4px 8px;
+            border-radius: 20px;
+            font-size: 12px;
+        }
+
+        .badge-missing {
+            background-color: var(--dark-border);
+            color: var(--text-secondary);
+            padding: 4px 8px;
+            border-radius: 20px;
+            font-size: 12px;
+        }
+
+        .category-tab {
+            padding: 10px 16px;
+            border-radius: 30px;
+            background-color: var(--dark-card);
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: all 0.2s;
+            white-space: nowrap;
+        }
+
+        .category-tab.active {
+            background-color: var(--accent-primary);
+            color: white;
+        }
+
+        .category-tabs {
+            overflow-x: auto;
+            scrollbar-width: none;
+            -ms-overflow-style: none;
+            padding-bottom: 10px;
+        }
+
+        .category-tabs::-webkit-scrollbar {
+            display: none;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .stat-item {
+            background-color: var(--dark-card);
+            border-radius: 12px;
+            padding: 15px;
+            text-align: center;
+            border: 1px solid var(--dark-border);
+        }
+
+        .stat-value {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--accent-success);
+        }
+
+        .stat-label {
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+
+        .progress {
+            background-color: var(--dark-border);
+            border-radius: 10px;
+            height: 10px;
+        }
+
+        .progress-bar {
+            background-color: var(--accent-success);
+            border-radius: 10px;
+        }
+
+        @media (min-width: 768px) {
+            .container {
+                max-width: 1400px;
+            }
+            .bottom-nav {
+                display: none;
+            }
+            body {
+                padding-bottom: 20px;
+            }
+        }
+
+        .fade-in {
+            animation: fadeIn 0.5s;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .plot-description {
+            font-size: 12px;
+            color: var(--text-secondary);
+            margin-top: 5px;
+        }
+    </style>
+</head>
+<body>
+    <!-- Loading Spinner -->
+    <div class="spinner-overlay" id="loadingSpinner">
+        <div class="spinner-container">
+            <div class="spinner-border text-primary mb-3" style="width: 3rem; height: 3rem;" role="status">
+                <span class="visually-hidden">Loading...</span>
+            </div>
+            <h5>Generating Advanced Plots...</h5>
+            <p class="text-secondary mb-0">This may take a moment</p>
+            <div class="progress mt-3" style="height: 5px;">
+                <div class="progress-bar progress-bar-striped progress-bar-animated" style="width: 100%"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Navbar -->
+    <nav class="navbar">
+        <div class="container-fluid px-0">
+            <div class="d-flex align-items-center">
+                <a href="/" class="back-btn"><i class="fas fa-arrow-left"></i></a>
+                <span class="navbar-brand mb-0">Advanced Analytics</span>
+            </div>
+            <div class="d-flex align-items-center gap-2">
+                <button class="btn btn-sm btn-outline-info" onclick="refreshPlotStatus()">
+                    <i class="fas fa-sync-alt"></i>
+                </button>
+                {% if current_user.is_authenticated %}
+                <div class="dropdown">
+                    <button class="btn btn-link text-white p-0" type="button" data-bs-toggle="dropdown">
+                        <i class="fas fa-user-circle fa-xl"></i>
+                    </button>
+                    <ul class="dropdown-menu dropdown-menu-end">
+                        <li><a class="dropdown-item" href="/dashboard">Dashboard</a></li>
+                        {% if current_user.is_admin %}
+                        <li><a class="dropdown-item" href="/admin_dashboard">Admin</a></li>
+                        {% endif %}
+                        <li><hr class="dropdown-divider"></li>
+                        <li><a class="dropdown-item" href="/logout">Logout</a></li>
+                    </ul>
+                </div>
+                {% else %}
+                <a href="/admin/login" class="btn btn-outline-light btn-sm">Login</a>
+                {% endif %}
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="container mt-4">
+        <!-- Stats Overview -->
+        <div class="stats-grid" id="statsGrid">
+            <div class="stat-item">
+                <div class="stat-value" id="totalPlots">0</div>
+                <div class="stat-label">Total Plots</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-value" id="generatedPlots">0</div>
+                <div class="stat-label">Generated</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-value" id="completionRate">0%</div>
+                <div class="stat-label">Completion</div>
+            </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="row g-2 mb-4">
+            <div class="col-6">
+                <button class="btn btn-success w-100 py-3" id="generateBasicBtn">
+                    <i class="fas fa-chart-simple me-2"></i> Basic Plots
+                </button>
+            </div>
+            <div class="col-6">
+                <button class="btn btn-purple w-100 py-3" id="generateAdvancedBtn">
+                    <i class="fas fa-chart-line me-2"></i> Advanced Plots
+                </button>
+            </div>
+            <div class="col-12 mt-2">
+                <button class="btn btn-primary w-100 py-3" id="generateAllBtn">
+                    <i class="fas fa-cogs me-2"></i> Generate All Plots (20+)
+                </button>
+            </div>
+        </div>
+
+        <!-- Category Tabs -->
+        <div class="category-tabs d-flex gap-2 mb-4">
+            <div class="category-tab active" data-category="all">All Plots</div>
+            <div class="category-tab" data-category="basic">Basic</div>
+            <div class="category-tab" data-category="performance">Performance</div>
+            <div class="category-tab" data-category="analysis">Error Analysis</div>
+            <div class="category-tab" data-category="segments">Segments</div>
+            <div class="category-tab" data-category="correlation">Correlation</div>
+        </div>
+
+        <!-- Plots Grid Container -->
+        <div id="plotsContainer" class="row g-3">
+            <!-- Plots will be loaded dynamically -->
+        </div>
+    </div>
+
+    <!-- Bottom Navigation for Mobile -->
+    <div class="bottom-nav">
+        <a href="/" class="nav-item">
+            <i class="fas fa-home"></i>
+            <span>Home</span>
+        </a>
+        <a href="/quick-predict" class="nav-item">
+            <i class="fas fa-bolt"></i>
+            <span>Predict</span>
+        </a>
+        <a href="/generate-plots-page" class="nav-item active">
+            <i class="fas fa-chart-bar"></i>
+            <span>Plots</span>
+        </a>
+        <a href="/segments" class="nav-item">
+            <i class="fas fa-users"></i>
+            <span>Segments</span>
+        </a>
+        <a href="/dashboard" class="nav-item">
+            <i class="fas fa-cog"></i>
+            <span>Dashboard</span>
+        </a>
+    </div>
+
+    <!-- Modal for viewing plots -->
+    <div class="modal fade" id="plotModal" tabindex="-1">
+        <div class="modal-dialog modal-xl modal-dialog-centered">
+            <div class="modal-content bg-dark">
+                <div class="modal-header border-secondary">
+                    <h5 class="modal-title" id="plotModalTitle">Plot View</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body text-center">
+                    <img src="" id="modalPlotImage" class="img-fluid" style="max-height: 70vh;">
+                </div>
+                <div class="modal-footer border-secondary">
+                    <button class="btn btn-outline-success" id="downloadPlotBtn">
+                        <i class="fas fa-download me-2"></i>Download
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        const plotModal = new bootstrap.Modal(document.getElementById('plotModal'));
+        let currentPlotData = {};
+        
+        // Plot definitions with categories and descriptions
+        const plotDefinitions = {
+            'confusion_matrix.png': {
+                name: 'Confusion Matrix',
+                category: 'basic',
+                description: 'Shows correct and incorrect predictions for each segment',
+                icon: 'fa-table'
+            },
+            'roc_curve.png': {
+                name: 'ROC Curve',
+                category: 'basic', 
+                description: 'Model performance across different thresholds',
+                icon: 'fa-chart-line'
+            },
+            'feature_distributions.png': {
+                name: 'Feature Distributions',
+                category: 'basic',
+                description: 'Distribution of Recency, Frequency, and Monetary values',
+                icon: 'fa-chart-bar'
+            },
+            'actual_vs_predicted.png': {
+                name: 'Actual vs Predicted',
+                category: 'basic',
+                description: 'Comparison of actual and predicted segments',
+                icon: 'fa-scatter-plot'
+            },
+            'classification_report.png': {
+                name: 'Classification Report',
+                category: 'basic',
+                description: 'Precision, recall, and F1-score by segment',
+                icon: 'fa-clipboard-list'
+            },
+            'class_distribution.png': {
+                name: 'Class Distribution',
+                category: 'basic',
+                description: 'Size of each customer segment',
+                icon: 'fa-chart-pie'
+            },
+            'pca_visualization.png': {
+                name: 'PCA Visualization',
+                category: 'basic',
+                description: 'Segments visualized in 2D space',
+                icon: 'fa-project-diagram'
+            },
+            'feature_importance.png': {
+                name: 'Feature Importance',
+                category: 'performance',
+                description: 'Which features most influence predictions',
+                icon: 'fa-arrow-trend-up'
+            },
+            'learning_curves.png': {
+                name: 'Learning Curves',
+                category: 'performance',
+                description: 'Model performance vs training size',
+                icon: 'fa-chart-scatter'
+            },
+            'precision_recall_curves.png': {
+                name: 'Precision-Recall Curves',
+                category: 'performance',
+                description: 'Trade-off between precision and recall',
+                icon: 'fa-chart-gantt'
+            },
+            'calibration_curve.png': {
+                name: 'Calibration Curve',
+                category: 'performance',
+                description: 'How well predicted probabilities match actual outcomes',
+                icon: 'fa-chart-line'
+            },
+            'class_metrics.png': {
+                name: 'Class Metrics',
+                category: 'performance',
+                description: 'Performance metrics by customer segment',
+                icon: 'fa-chart-simple'
+            },
+            'misclassification_analysis.png': {
+                name: 'Misclassification Analysis',
+                category: 'analysis',
+                description: 'Where the model makes mistakes',
+                icon: 'fa-circle-exclamation'
+            },
+            'cumulative_gains.png': {
+                name: 'Cumulative Gains',
+                category: 'analysis',
+                description: 'How well model identifies positive cases',
+                icon: 'fa-arrow-trend-up'
+            },
+            'lift_curve.png': {
+                name: 'Lift Curve',
+                category: 'analysis',
+                description: 'Model improvement over random selection',
+                icon: 'fa-rocket'
+            },
+            'segment_distribution_detailed.png': {
+                name: 'Segment Distribution',
+                category: 'segments',
+                description: 'Detailed view of segment sizes',
+                icon: 'fa-chart-pie'
+            },
+            'rfm_3d.png': {
+                name: '3D RFM Plot',
+                category: 'segments',
+                description: 'Customers in 3D RFM space',
+                icon: 'fa-cube'
+            },
+            'radar_chart.png': {
+                name: 'Radar Chart',
+                category: 'segments',
+                description: 'Segment profiles comparison',
+                icon: 'fa-star'
+            },
+            'correlation_heatmap.png': {
+                name: 'Correlation Heatmap',
+                category: 'correlation',
+                description: 'Relationships between RFM features',
+                icon: 'fa-border-all'
+            },
+            'confusion_matrix_comparison.png': {
+                name: 'Confusion Matrix Comparison',
+                category: 'correlation',
+                description: 'Absolute vs normalized confusion matrices',
+                icon: 'fa-table'
+            }
+        };
+
+        // Load plot status on page load
+        async function loadPlotStatus() {
+            try {
+                const response = await fetch('/api/plot-status');
+                const data = await response.json();
+                
+                if (data.success) {
+                    currentPlotData = data.plots;
+                    
+                    // Update stats
+                    const total = data.total_plots;
+                    const generated = data.generated_plots;
+                    const percentage = Math.round((generated / total) * 100);
+                    
+                    document.getElementById('totalPlots').textContent = total;
+                    document.getElementById('generatedPlots').textContent = generated;
+                    document.getElementById('completionRate').textContent = percentage + '%';
+                    
+                    // Render plots
+                    renderPlots('all');
+                }
+            } catch (error) {
+                console.error('Failed to load plot status:', error);
+            }
+        }
+
+        // Render plots by category
+        function renderPlots(category) {
+            const container = document.getElementById('plotsContainer');
+            container.innerHTML = '';
+            
+            let plotsToShow = [];
+            
+            if (category === 'all') {
+                plotsToShow = Object.keys(plotDefinitions);
+            } else {
+                plotsToShow = Object.keys(plotDefinitions).filter(
+                    plot => plotDefinitions[plot].category === category
+                );
+            }
+            
+            plotsToShow.forEach(plotFile => {
+                const plotInfo = plotDefinitions[plotFile];
+                const plotData = currentPlotData[plotFile] || { exists: false };
+                const exists = plotData.exists;
+                
+                const col = document.createElement('div');
+                col.className = 'col-6 col-md-4 col-lg-3';
+                
+                col.innerHTML = `
+                    <div class="card plot-card fade-in" onclick="viewPlot('${plotFile}', '${plotInfo.name}')">
+                        <div class="card-body p-2">
+                            ${exists ? 
+                                `<img src="/static/${plotFile}?${Date.now()}" class="plot-preview" alt="${plotInfo.name}">` :
+                                `<div class="plot-placeholder">
+                                    <i class="fas ${plotInfo.icon} fa-3x opacity-50"></i>
+                                    <small>Not Generated</small>
+                                </div>`
+                            }
+                            <div class="mt-2 d-flex justify-content-between align-items-start">
+                                <div>
+                                    <p class="mb-0 fw-medium">${plotInfo.name}</p>
+                                    <small class="plot-description">${plotInfo.description}</small>
+                                </div>
+                                ${exists ? 
+                                    '<span class="badge-exists"><i class="fas fa-check-circle me-1"></i>Ready</span>' :
+                                    '<span class="badge-missing"><i class="fas fa-hourglass me-1"></i>Missing</span>'
+                                }
+                            </div>
+                        </div>
+                    </div>
+                `;
+                
+                container.appendChild(col);
+            });
+        }
+
+        // View plot in modal
+        function viewPlot(plotFile, plotName) {
+            const plotData = currentPlotData[plotFile];
+            
+            if (!plotData || !plotData.exists) {
+                alert('Plot not generated yet. Please generate plots first.');
+                return;
+            }
+            
+            document.getElementById('modalPlotImage').src = `/static/${plotFile}?${Date.now()}`;
+            document.getElementById('plotModalTitle').textContent = plotName;
+            
+            // Setup download button
+            document.getElementById('downloadPlotBtn').onclick = () => {
+                const link = document.createElement('a');
+                link.href = `/static/${plotFile}`;
+                link.download = plotFile;
+                link.click();
+            };
+            
+            plotModal.show();
+        }
+
+        // Generate plots
+        async function generatePlots(type) {
+            const btn = type === 'all' ? document.getElementById('generateAllBtn') :
+                       type === 'basic' ? document.getElementById('generateBasicBtn') :
+                       document.getElementById('generateAdvancedBtn');
+            
+            const spinner = document.getElementById('loadingSpinner');
+            
+            // Disable button and show spinner
+            btn.disabled = true;
+            const originalText = btn.innerHTML;
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Generating...';
+            spinner.style.display = 'flex';
+            
+            try {
+                let endpoint = '/api/generate-all-advanced-plots';
+                if (type === 'basic') {
+                    endpoint = '/api/generate-all-plots';
+                }
+                
+                const response = await fetch(endpoint, { method: 'POST' });
+                const result = await response.json();
+                
+                if (result.success) {
+                    // Reload plot status
+                    await loadPlotStatus();
+                } else {
+                    alert('Error: ' + (result.error || 'Failed to generate plots'));
+                }
+            } catch (error) {
+                alert('Network error. Please try again.');
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = originalText;
+                spinner.style.display = 'none';
+            }
+        }
+
+        // Refresh plot status
+        async function refreshPlotStatus() {
+            document.getElementById('loadingSpinner').style.display = 'flex';
+            await loadPlotStatus();
+            document.getElementById('loadingSpinner').style.display = 'none';
+        }
+
+        // Category tab click handlers
+        document.querySelectorAll('.category-tab').forEach(tab => {
+            tab.addEventListener('click', () => {
+                // Update active tab
+                document.querySelectorAll('.category-tab').forEach(t => t.classList.remove('active'));
+                tab.classList.add('active');
+                
+                // Render plots for selected category
+                renderPlots(tab.dataset.category);
+            });
+        });
+
+        // Button click handlers
+        document.getElementById('generateBasicBtn').addEventListener('click', () => generatePlots('basic'));
+        document.getElementById('generateAdvancedBtn').addEventListener('click', () => generatePlots('advanced'));
+        document.getElementById('generateAllBtn').addEventListener('click', () => generatePlots('all'));
+
+        // Load initial data
+        loadPlotStatus();
+
+        // Refresh every 30 seconds
+        setInterval(loadPlotStatus, 30000);
+    </script>
+</body>
+</html>

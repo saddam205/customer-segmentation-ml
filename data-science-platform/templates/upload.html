@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+
+{% block title %}Upload Dataset{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-8 offset-md-2">
+        <div class="card">
+            <div class="card-header">
+                <h4 class="mb-0"><i class="fas fa-upload"></i> Upload Dataset</h4>
+            </div>
+            <div class="card-body">
+                <form method="POST" action="{{ url_for('upload_dataset') }}" enctype="multipart/form-data">
+                    <div class="mb-3">
+                        <label for="file" class="form-label">Select File</label>
+                        <input type="file" class="form-control" id="file" name="file" accept=".csv,.xlsx,.xls,.json" required>
+                        <div class="form-text">
+                            Supported formats: CSV, Excel (.xlsx, .xls), JSON
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="description" class="form-label">Description (Optional)</label>
+                        <textarea class="form-control" id="description" name="description" rows="3"></textarea>
+                    </div>
+                    
+                    <div class="alert alert-info">
+                        <i class="fas fa-info-circle"></i>
+                        <strong>Tips for successful upload:</strong>
+                        <ul class="mb-0 mt-2">
+                            <li>CSV files should use comma as delimiter</li>
+                            <li>Excel files should have data in the first sheet</li>
+                            <li>JSON files should be in records format</li>
+                            <li>Maximum file size: 16MB</li>
+                        </ul>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-upload"></i> Upload Dataset
+                    </button>
+                    <a href="{{ url_for('dashboard') }}" class="btn btn-outline-secondary">
+                        <i class="fas fa-times"></i> Cancel
+                    </a>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

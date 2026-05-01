@@ -1,0 +1,26 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+
+# Virtual environments
+venv/
+env/
+ENV/
+venv.bak/
+env.bak/
+
+# Environment variables
+.env
+
+# Artifacts / models
+artifacts/*.pkl
+artifacts/*.csv
+
+# Logs
+*.log
+
+# OS files
+.DS_Store
+Thumbs.db

@@ -1,0 +1,206 @@
+import os
+import re
+import socket
+import threading
+import logging
+import ipaddress
+from urllib.parse import urlparse
+from flask import Flask, render_template, request, redirect, url_for, flash
+from flask_wtf.csrf import CSRFProtect
+import secrets
+import database as db
+# Configure logging
+logging.basicConfig(level=logging.WARNING)
+logger = logging.getLogger(__name__)
+
+app = Flask(__name__)
+
+# --- CONFIGURATION ---
+
+# Security: Generate a secret key if not in environment
+secret_key = os.environ.get('SECRET_KEY')
+if not secret_key:
+    import secrets
+    secret_key = secrets.token_hex(32)
+    logger.warning("Using auto-generated secret key for development. Set SECRET_KEY env var for production.")
+    
+app.secret_key = secret_key
+# Enable CSRF Protection
+csrf = CSRFProtect(app)
+# Security: Disable debug mode in production
+app.config['DEBUG'] = os.environ.get('FLASK_DEBUG', 'False').lower() == 'true'
+
+# Import after app is created to avoid circular imports
+import scanner
+import database
+
+# Initialize database
+try:
+    database.init_db()
+except Exception as e:
+    logger.error(f"Failed to initialize database: {e}")
+
+# --- UTILITIES ---
+
+def is_valid_url(url):
+    """Validate URL to prevent SSRF and malformed requests."""
+    try:
+        result = urlparse(url)
+        
+        # Basic validation: Must have scheme and domain
+        if not all([result.scheme, result.netloc]):
+            return False
+            
+        # Restrict to HTTP/HTTPS only
+        if result.scheme not in ('http', 'https'):
+            return False
+            
+        hostname = result.hostname
+        if not hostname:
+            return False
+
+        # 1. Block known local string patterns
+        if hostname.lower() in ('localhost', '127.0.0.1', '::1', '0.0.0.0'):
+            return False
+            
+        # 2. Resolve DNS and check against private IP ranges
+        try:
+            ip_str = socket.gethostbyname(hostname)
+            ip_obj = ipaddress.ip_address(ip_str)
+            
+            # This covers 10.x, 172.16-31.x, 192.168.x, 127.x, etc.
+            if ip_obj.is_private or ip_obj.is_loopback or ip_obj.is_link_local:
+                return False
+        except (socket.gaierror, socket.error):
+            # If we can't resolve it, don't trust it
+            return False
+                
+        return True
+    except Exception as e:
+        logger.error(f"URL validation error: {e}")
+        return False
+
+# --- ROUTES ---
+
+@app.route('/')
+def index():
+    """Main dashboard showing scan history."""
+    try:
+        websites = database.get_all_websites()
+    except Exception as e:
+        logger.error(f"Failed to get websites: {e}")
+        websites = []
+        flash("Failed to load scan history.", "danger")
+    
+    return render_template('index.html', websites=websites)
+
+# @app.route('/scan', methods=['POST'])
+# def scan_page():
+#     """Initiates the background scan thread with validation."""
+#     url = request.form.get('url', '').strip()
+    
+#     if not url:
+#         flash("Please enter a valid URL to scan.", "warning")
+#         return redirect(url_for('index'))
+    
+#     # Normalize URL
+#     if not url.startswith(('http://', 'https://')):
+#         url = 'http://' + url
+    
+#     # Security: Validate URL
+#     if not is_valid_url(url):
+#         flash("Invalid or restricted URL (Private/Internal IPs blocked).", "danger")
+#         return redirect(url_for('index'))
+    
+#     # Security: Limit URL length
+#     if len(url) > 2048:
+#         flash("URL is too long.", "warning")
+#         return redirect(url_for('index'))
+    
+#     # Start scanning in a separate thread
+#     try:
+#         thread = threading.Thread(target=run_scan, args=(url,))
+#         thread.daemon = True
+#         thread.start()
+        
+#         flash(f"Scan started for {url}", "info")
+#         return render_template('scan.html', url=url)
+    
+#     except Exception as e:
+#         logger.error(f"Failed to start scan: {e}")
+#         flash("Failed to start scan. Please try again.", "danger")
+#         return redirect(url_for('index'))
+
+# def run_scan(url):
+#     """Worker function for the scanner with error handling."""
+#     try:
+#         scanner_obj = scanner.VulnerabilityScanner(url)
+#         scanner_obj.scan()
+#         logger.info(f"Completed scan for {url}")
+#     except Exception as e:
+#         logger.error(f"Background scan error for {url}: {e}")
+
+@app.route('/results/<int:website_id>')
+def show_results(website_id):
+    """Displays detailed vulnerability report."""
+    if not isinstance(website_id, int) or website_id <= 0:
+        flash("Invalid website ID.", "danger")
+        return redirect(url_for('index'))
+    
+    try:
+        website = database.get_website_by_id(website_id)
+        if not website:
+            flash("Website record not found.", "danger")
+            return redirect(url_for('index'))
+            
+        vulnerabilities = database.get_vulnerabilities(website_id)
+        
+        return render_template('results.html', 
+                               website=website, 
+                               vulnerabilities=vulnerabilities,
+                               impact_map=scanner.IMPACT_MAP)
+    except Exception as e:
+        logger.error(f"Failed to get results: {e}")
+        flash("Failed to load scan results.", "danger")
+        return redirect(url_for('index'))
+
+@app.route('/clear', methods=['GET', 'POST'])
+def clear_database():
+    """Wipes scan history."""
+    if request.method == 'POST':
+        try:
+            database.clear_all_data()
+            flash("Database history cleared successfully.", "info")
+        except Exception as e:
+            logger.error(f"Failed to clear database: {e}")
+            flash("Failed to clear database.", "danger")
+        return redirect(url_for('index'))
+    return render_template('confirm_clear.html')
+
+# --- ERROR HANDLERS ---
+
+@app.errorhandler(404)
+def not_found_error(error):
+    return render_template('404.html'), 404
+
+@app.errorhandler(500)
+def internal_error(error):
+    logger.error(f"Server Error: {error}")
+    flash("An internal error occurred.", "danger")
+    return redirect(url_for('index'))
+
+if __name__ == '__main__':
+    host = os.environ.get('HOST', '127.0.0.1')
+    port = int(os.environ.get('PORT', 5000))
+    debug_mode = app.config['DEBUG']
+    
+    # Change print to reflect https
+    print(f"Starting VulnScanner on https://{host}:{port}")
+    
+    app.run(
+        host=host,
+        port=port,
+        debug=debug_mode,
+        threaded=True,
+        ssl_context='adhoc'  # This enables HTTPS
+    )

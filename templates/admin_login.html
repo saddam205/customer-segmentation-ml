@@ -1,0 +1,729 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Login - Customer Segmentation</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-color: #3498db;
+            --primary-dark: #2980b9;
+            --google-blue: #4285f4;
+            --google-red: #ea4335;
+            --google-yellow: #fbbc05;
+            --google-green: #34a853;
+            --danger-color: #e74c3c;
+            --success-color: #2ecc71;
+            --dark-color: #2c3e50;
+            --light-color: #ecf0f1;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        
+        .login-container {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1);
+            padding: 40px;
+            width: 100%;
+            max-width: 450px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            animation: fadeIn 0.6s ease-in-out;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .login-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        .login-header h2 {
+            color: var(--dark-color);
+            font-weight: 700;
+            margin-bottom: 10px;
+            background: linear-gradient(135deg, var(--primary-color), #8e44ad);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .login-header p {
+            color: #7f8c8d;
+            margin-bottom: 0;
+        }
+        
+        .form-control {
+            border: 2px solid #e9ecef;
+            border-radius: 12px;
+            padding: 12px 15px;
+            font-size: 16px;
+            transition: all 0.3s ease;
+            background: #f8f9fa;
+        }
+        
+        .form-control:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 0.3rem rgba(52, 152, 219, 0.15);
+            background: white;
+        }
+        
+        .input-group-text {
+            background: #f8f9fa;
+            border: 2px solid #e9ecef;
+            border-right: none;
+            border-radius: 12px 0 0 12px;
+        }
+        
+        .form-control.with-icon {
+            border-left: none;
+            border-radius: 0 12px 12px 0;
+        }
+        
+        .btn-login {
+            background: linear-gradient(135deg, var(--primary-color), var(--primary-dark));
+            border: none;
+            border-radius: 12px;
+            padding: 12px;
+            font-weight: 600;
+            font-size: 16px;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(52, 152, 219, 0.3);
+        }
+        
+        .btn-login:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(52, 152, 219, 0.4);
+        }
+        
+        .btn-login:active {
+            transform: translateY(0);
+        }
+
+        .btn-google {
+            background: white;
+            border: 2px solid #e9ecef;
+            border-radius: 12px;
+            padding: 12px;
+            font-weight: 600;
+            font-size: 16px;
+            transition: all 0.3s ease;
+            color: #5f6368;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            width: 100%;
+            text-decoration: none;
+        }
+        
+        .btn-google:hover {
+            background: #f8f9fa;
+            border-color: var(--google-blue);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(66, 133, 244, 0.3);
+            color: #5f6368;
+        }
+        
+        .google-icon {
+            width: 18px;
+            height: 18px;
+            background: conic-gradient(
+                from -45deg,
+                var(--google-blue) 90deg,
+                var(--google-green) 90deg 180deg,
+                var(--google-yellow) 180deg 270deg,
+                var(--google-red) 270deg
+            );
+            border-radius: 2px;
+            position: relative;
+        }
+        
+        .google-icon::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 8px;
+            height: 8px;
+            background: white;
+            border-radius: 1px;
+        }
+        
+        .alert {
+            border-radius: 12px;
+            border: none;
+            padding: 15px;
+            margin-top: 20px;
+            animation: slideIn 0.5s ease-out;
+        }
+        
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateX(-20px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+        
+        .alert-danger {
+            background: linear-gradient(135deg, #ff6b6b, #ee5a52);
+            color: white;
+        }
+        
+        .alert-success {
+            background: linear-gradient(135deg, #51cf66, #40c057);
+            color: white;
+        }
+        
+        .password-toggle {
+            position: absolute;
+            right: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            color: #7f8c8d;
+            cursor: pointer;
+            z-index: 10;
+        }
+        
+        .password-container {
+            position: relative;
+        }
+        
+        .feature-list {
+            background: #f8f9fa;
+            border-radius: 12px;
+            padding: 20px;
+            margin-top: 25px;
+        }
+        
+        .feature-list h6 {
+            color: var(--dark-color);
+            margin-bottom: 15px;
+            font-weight: 600;
+        }
+        
+        .feature-item {
+            display: flex;
+            align-items: center;
+            margin-bottom: 8px;
+            color: #5a6c7d;
+            font-size: 14px;
+        }
+        
+        .feature-item i {
+            color: var(--success-color);
+            margin-right: 10px;
+            font-size: 12px;
+        }
+        
+        .login-footer {
+            text-align: center;
+            margin-top: 25px;
+            padding-top: 20px;
+            border-top: 1px solid #e9ecef;
+        }
+        
+        .login-footer a {
+            color: var(--primary-color);
+            text-decoration: none;
+            font-weight: 500;
+            transition: color 0.3s ease;
+        }
+        
+        .login-footer a:hover {
+            color: var(--primary-dark);
+        }
+        
+        .system-info {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border-radius: 12px;
+            padding: 15px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        
+        .system-info h5 {
+            margin-bottom: 5px;
+            font-weight: 600;
+        }
+        
+        .system-info p {
+            margin-bottom: 0;
+            opacity: 0.9;
+            font-size: 14px;
+        }
+        
+        /* Loading animation */
+        .btn-loading {
+            position: relative;
+            color: transparent;
+        }
+        
+        .btn-loading::after {
+            content: '';
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            top: 50%;
+            left: 50%;
+            margin-left: -10px;
+            margin-top: -10px;
+            border: 2px solid #ffffff;
+            border-radius: 50%;
+            border-top-color: transparent;
+            animation: spin 1s ease-in-out infinite;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Demo credentials box */
+        .demo-credentials {
+            background: linear-gradient(135deg, #ffeaa7, #fab1a0);
+            border-radius: 12px;
+            padding: 15px;
+            margin-top: 20px;
+            border-left: 4px solid #e17055;
+        }
+        
+        .demo-credentials h6 {
+            color: #2d3436;
+            margin-bottom: 10px;
+            font-size: 14px;
+        }
+        
+        .demo-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 5px;
+            font-size: 13px;
+        }
+        
+        .demo-label {
+            font-weight: 600;
+            color: #2d3436;
+        }
+        
+        .demo-value {
+            font-family: 'Courier New', monospace;
+            background: rgba(255, 255, 255, 0.5);
+            padding: 2px 8px;
+            border-radius: 6px;
+            color: #d63031;
+        }
+        
+        /* Security notice */
+        .security-notice {
+            background: #fff3cd;
+            border: 1px solid #ffeaa7;
+            border-radius: 8px;
+            padding: 10px 15px;
+            margin-top: 15px;
+            font-size: 12px;
+            color: #856404;
+        }
+
+        /* Divider */
+        .divider {
+            display: flex;
+            align-items: center;
+            margin: 20px 0;
+            color: #6c757d;
+            font-size: 14px;
+        }
+        
+        .divider::before,
+        .divider::after {
+            content: '';
+            flex: 1;
+            border-bottom: 1px solid #dee2e6;
+        }
+        
+        .divider::before {
+            margin-right: 10px;
+        }
+        
+        .divider::after {
+            margin-left: 10px;
+        }
+        
+        /* Login options */
+        .login-options {
+            margin: 25px 0;
+        }
+        
+        /* Responsive design */
+        @media (max-width: 576px) {
+            .login-container {
+                padding: 30px 20px;
+            }
+            
+            body {
+                padding: 10px;
+            }
+        }
+
+        /* Input validation styles */
+        .is-valid {
+            border-color: var(--success-color) !important;
+        }
+        
+        .is-invalid {
+            border-color: var(--danger-color) !important;
+        }
+        
+        .validation-feedback {
+            font-size: 12px;
+            margin-top: 5px;
+        }
+
+        /* Admin access notice */
+        .admin-notice {
+            background: linear-gradient(135deg, #ffeaa7, #fd79a8);
+            border-radius: 12px;
+            padding: 15px;
+            margin-bottom: 20px;
+            text-align: center;
+            border-left: 4px solid #e17055;
+        }
+        
+        .admin-notice h6 {
+            color: #2d3436;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+        
+        .admin-notice p {
+            color: #2d3436;
+            margin: 0;
+            font-size: 13px;
+            opacity: 0.9;
+        }
+    </style>
+</head>
+<body>
+    <div class="login-container">
+        <!-- System Info -->
+        <div class="system-info">
+            <h5><i class="fas fa-chart-pie me-2"></i>Customer Segmentation System</h5>
+            <p>AI-Powered Analytics Platform</p>
+        </div>
+
+        <!-- Admin Access Notice -->
+        <div class="admin-notice">
+            <h6><i class="fas fa-shield-alt me-2"></i>Administrator Access</h6>
+            <p>This area is restricted to authorized administrators only</p>
+        </div>
+        
+        <div class="login-header">
+            <h2><i class="fas fa-lock me-2"></i>Admin Access</h2>
+            <p>Secure administrator authentication</p>
+        </div>
+        
+        <!-- Error/Success Messages -->
+        {% if error %}
+        <div class="alert alert-danger" role="alert">
+            <i class="fas fa-exclamation-triangle me-2"></i>{{ error }}
+        </div>
+        {% endif %}
+        
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category if category != 'message' else 'success' }}" role="alert">
+                        <i class="fas fa-{{ 'check-circle' if category == 'success' else 'info-circle' }} me-2"></i>{{ message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+        
+        <!-- Demo Credentials (for development) -->
+        <div class="demo-credentials">
+            <h6><i class="fas fa-key me-2"></i>Default Admin Credentials</h6>
+            <div class="demo-item">
+                <span class="demo-label">Username:</span>
+                <span class="demo-value">admin</span>
+            </div>
+            <div class="demo-item">
+                <span class="demo-label">Password:</span>
+                <span class="demo-value">admin123</span>
+            </div>
+            <div class="security-notice">
+                <i class="fas fa-shield-alt me-1"></i>
+                For development use only. Change in production.
+            </div>
+        </div>
+
+        <!-- Login Options -->
+        <div class="login-options">
+            <!-- Google OAuth Login -->
+            <!--
+            <a href="#" class="btn-google mb-3">
+                <div class="google-icon"></div>
+                Sign in with Google
+            </a>
+            -->
+
+            <div class="divider">or continue with local account</div>
+            
+            <!-- Local Account Login -->
+         <form action="{{ url_for('admin_login') }}" method="POST" id="loginForm" novalidate>
+                <div class="mb-3">
+                    <label for="username" class="form-label fw-semibold">
+                        <i class="fas fa-user me-1"></i>Username
+                    </label>
+                    <div class="input-group">
+                        <span class="input-group-text"><i class="fas fa-user"></i></span>
+                        <input type="text" class="form-control with-icon" id="username" name="username" 
+                               placeholder="Enter admin username" required autocomplete="username"
+                               pattern="[A-Za-z0-9]{3,20}" title="Username must be 3-20 characters (letters and numbers only)">
+                    </div>
+                    <div class="validation-feedback text-danger" id="usernameFeedback"></div>
+                </div>
+                
+                <div class="mb-4">
+                    <label for="password" class="form-label fw-semibold">
+                        <i class="fas fa-key me-1"></i>Password
+                    </label>
+                    <div class="password-container">
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="fas fa-key"></i></span>
+                            <input type="password" class="form-control with-icon" id="password" name="password" 
+                                   placeholder="Enter your password" required autocomplete="current-password"
+                                   minlength="6" title="Password must be at least 6 characters">
+                        </div>
+                        <button type="button" class="password-toggle" id="togglePassword">
+                            <i class="fas fa-eye"></i>
+                        </button>
+                    </div>
+                    <div class="validation-feedback text-danger" id="passwordFeedback"></div>
+                </div>
+                
+                <!-- Security Options -->
+                <div class="mb-3 form-check">
+                    <input type="checkbox" class="form-check-input" id="rememberMe" name="remember_me">
+                    <label class="form-check-label" for="rememberMe">
+                        Remember me on this device
+                    </label>
+                </div>
+                
+                <button type="submit" class="btn btn-login w-100 text-white" id="loginBtn">
+                    <i class="fas fa-sign-in-alt me-2"></i>Login to Dashboard
+                </button>
+            </form>
+        </div>
+        
+        <!-- Admin Features -->
+        <div class="feature-list">
+            <h6><i class="fas fa-star me-2"></i>Admin Features</h6>
+            <div class="feature-item">
+                <i class="fas fa-check"></i>User Management & Permissions
+            </div>
+            <div class="feature-item">
+                <i class="fas fa-check"></i>System Analytics & Reports
+            </div>
+            <div class="feature-item">
+                <i class="fas fa-check"></i>ML Model Configuration
+            </div>
+            <div class="feature-item">
+                <i class="fas fa-check"></i>Customer Data Management
+            </div>
+            <div class="feature-item">
+                <i class="fas fa-check"></i>Real-time Monitoring
+            </div>
+            <div class="feature-item">
+                <i class="fas fa-check"></i>Advanced Segmentation Tools
+            </div>
+        </div>
+        
+        <!-- Footer Links -->
+        <div class="login-footer">
+            <a href="/" class="me-3">
+                <i class="fas fa-home me-1"></i>Main Site
+            </a>
+            <a href="/health" class="me-3">
+                <i class="fas fa-heartbeat me-1"></i>System Health
+            </a>
+            <a href="#" id="supportLink">
+                <i class="fas fa-question-circle me-1"></i>Support
+            </a>
+        </div>
+    </div>
+
+    <script>
+        // Password visibility toggle
+        document.getElementById('togglePassword').addEventListener('click', function() {
+            const passwordInput = document.getElementById('password');
+            const icon = this.querySelector('i');
+            
+            if (passwordInput.type === 'password') {
+                passwordInput.type = 'text';
+                icon.classList.remove('fa-eye');
+                icon.classList.add('fa-eye-slash');
+            } else {
+                passwordInput.type = 'password';
+                icon.classList.remove('fa-eye-slash');
+                icon.classList.add('fa-eye');
+            }
+        });
+        
+        // Form validation and submission
+        document.getElementById('loginForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const username = document.getElementById('username');
+            const password = document.getElementById('password');
+            const loginBtn = document.getElementById('loginBtn');
+            let isValid = true;
+            
+            // Reset validation states
+            username.classList.remove('is-invalid', 'is-valid');
+            password.classList.remove('is-invalid', 'is-valid');
+            document.getElementById('usernameFeedback').textContent = '';
+            document.getElementById('passwordFeedback').textContent = '';
+            
+            // Validate username
+            if (!username.value.trim()) {
+                username.classList.add('is-invalid');
+                document.getElementById('usernameFeedback').textContent = 'Username is required';
+                isValid = false;
+            } else if (!/^[A-Za-z0-9]{3,20}$/.test(username.value)) {
+                username.classList.add('is-invalid');
+                document.getElementById('usernameFeedback').textContent = 'Username must be 3-20 characters (letters and numbers only)';
+                isValid = false;
+            } else {
+                username.classList.add('is-valid');
+            }
+            
+            // Validate password
+            if (!password.value) {
+                password.classList.add('is-invalid');
+                document.getElementById('passwordFeedback').textContent = 'Password is required';
+                isValid = false;
+            } else if (password.value.length < 6) {
+                password.classList.add('is-invalid');
+                document.getElementById('passwordFeedback').textContent = 'Password must be at least 6 characters';
+                isValid = false;
+            } else {
+                password.classList.add('is-valid');
+            }
+            
+            if (isValid) {
+                // Show loading state
+                loginBtn.classList.add('btn-loading');
+                loginBtn.disabled = true;
+                
+                // Add a small delay to show loading state
+                setTimeout(() => {
+                    this.submit();
+                }, 1000);
+            }
+        });
+        
+        // Auto-focus username field
+        document.addEventListener('DOMContentLoaded', function() {
+            document.getElementById('username').focus();
+            
+            // Auto-fill demo credentials for development
+            if (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') {
+                document.getElementById('username').value = 'admin';
+                document.getElementById('password').value = 'admin123';
+            }
+        });
+        
+        // Real-time validation
+        document.getElementById('username').addEventListener('input', function() {
+            if (this.value.trim() && /^[A-Za-z0-9]{3,20}$/.test(this.value)) {
+                this.classList.remove('is-invalid');
+                this.classList.add('is-valid');
+                document.getElementById('usernameFeedback').textContent = '';
+            } else {
+                this.classList.remove('is-valid');
+            }
+        });
+        
+        document.getElementById('password').addEventListener('input', function() {
+            if (this.value && this.value.length >= 6) {
+                this.classList.remove('is-invalid');
+                this.classList.add('is-valid');
+                document.getElementById('passwordFeedback').textContent = '';
+            } else {
+                this.classList.remove('is-valid');
+            }
+        });
+        
+        // Support link handler
+        document.getElementById('supportLink').addEventListener('click', function(e) {
+            e.preventDefault();
+            alert('For support, please contact:\n\n📧 admin@company.com\n📞 +1 (555) 123-4567');
+        });
+        
+        // Keyboard shortcuts
+        document.addEventListener('keydown', function(e) {
+            // Ctrl + / to focus password
+            if (e.ctrlKey && e.key === '/') {
+                e.preventDefault();
+                document.getElementById('password').focus();
+            }
+            
+            // Escape to clear form
+            if (e.key === 'Escape') {
+                document.getElementById('loginForm').reset();
+                document.getElementById('username').classList.remove('is-valid', 'is-invalid');
+                document.getElementById('password').classList.remove('is-valid', 'is-invalid');
+            }
+        });
+        
+        // Session timeout warning (if implemented in backend)
+        let idleTime = 0;
+        const idleInterval = setInterval(() => {
+            idleTime++;
+            if (idleTime > 300) { // 5 minutes
+                // Could show a warning message here
+                console.log('User has been idle for 5 minutes');
+            }
+        }, 1000);
+        
+        // Reset idle time on user activity
+        ['mousemove', 'keypress', 'click'].forEach(event => {
+            document.addEventListener(event, () => {
+                idleTime = 0;
+            });
+        });
+
+        // Enhanced Google OAuth button interaction
+        document.querySelector('.btn-google').addEventListener('mouseenter', function() {
+            this.style.transform = 'translateY(-2px)';
+        });
+        
+        document.querySelector('.btn-google').addEventListener('mouseleave', function() {
+            this.style.transform = 'translateY(0)';
+        });
+
+        // Auto-detect if user is likely an admin based on email pattern
+        document.getElementById('username').addEventListener('blur', function() {
+            const username = this.value.toLowerCase();
+            if (username.includes('admin') || username.includes('administrator')) {
+                // Could add visual indication that this looks like an admin account
+                console.log('Admin-like username detected');
+            }
+        });
+    </script>
+</body>
+</html>

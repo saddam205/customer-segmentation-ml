@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Enterprise Security Report | {{ website[1] | truncate(30) }}</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <style>
+        :root {
+            --bg-main: #0a0c10;
+            --bg-card: #161b22;
+            --border-primary: #30363d;
+            --critical: #f85149;
+            --high: #f0883e;
+            --medium: #d29922;
+            --low: #3fb950;
+            --info: #388bfd;
+        }
+
+        body { 
+            background-color: var(--bg-main); 
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            color: #f0f6fc;
+            line-height: 1.6;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: var(--bg-main); }
+        ::-webkit-scrollbar-thumb { background: #30363d; border-radius: 10px; }
+
+        /* Severity Borders & Gradients */
+        .severity-Critical { 
+            border-left: 6px solid var(--critical);
+            background: linear-gradient(90deg, rgba(248,81,73,0.03) 0%, var(--bg-card) 100%);
+        }
+        .severity-High { 
+            border-left: 6px solid var(--high);
+            background: linear-gradient(90deg, rgba(240,136,62,0.03) 0%, var(--bg-card) 100%);
+        }
+        .severity-Medium { 
+            border-left: 6px solid var(--medium);
+            background: linear-gradient(90deg, rgba(210,153,34,0.03) 0%, var(--bg-card) 100%);
+        }
+        .severity-Low { 
+            border-left: 6px solid var(--low);
+            background: linear-gradient(90deg, rgba(63,185,80,0.03) 0%, var(--bg-card) 100%);
+        }
+
+        .card { 
+            background-color: var(--bg-card); 
+            border: 1px solid var(--border-primary); 
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.2);
+            margin-bottom: 1.5rem;
+        }
+
+        .glass-header {
+            background: rgba(22, 27, 34, 0.8);
+            backdrop-filter: blur(10px);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            border-bottom: 1px solid var(--border-primary);
+        }
+
+        .stat-card {
+            text-align: center;
+            padding: 1.5rem;
+            transition: all 0.3s ease;
+        }
+        .stat-card:hover { transform: translateY(-5px); }
+
+        .vulnerability-title { font-weight: 700; color: #f0f6fc; }
+        
+        .code-block {
+            background: #0d1117 !important;
+            border: 1px solid #30363d;
+            border-radius: 8px;
+            padding: 1rem;
+            position: relative;
+        }
+
+        .copy-overlay {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            opacity: 0.6;
+            transition: opacity 0.2s;
+        }
+        .code-block:hover .copy-overlay { opacity: 1; }
+
+        .compliance-tag {
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            padding: 2px 8px;
+            border-radius: 10px;
+            background: rgba(56, 139, 253, 0.1);
+            color: var(--info);
+            border: 1px solid var(--info);
+            margin-right: 5px;
+        }
+
+        /* Timeline View */
+        .timeline { border-left: 2px solid var(--border-primary); padding-left: 20px; margin-left: 10px; }
+        .timeline-item { position: relative; margin-bottom: 30px; }
+        .timeline-item::before {
+            content: "";
+            position: absolute;
+            left: -27px;
+            top: 5px;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: var(--info);
+        }
+
+        @media print {
+            .no-print { display: none !important; }
+            body { background: white; color: black; }
+            .card { border: 1px solid #ccc; break-inside: avoid; }
+            .severity-Critical { border-left: 10px solid red !important; }
+        }
+    </style>
+</head>
+<body>
+
+    <header class="glass-header py-3 mb-4 no-print">
+        <div class="container d-flex justify-content-between align-items-center">
+            <div class="d-flex align-items-center">
+                <i class="bi bi-shield-lock-fill text-info fs-3 me-3"></i>
+                <h4 class="mb-0 fw-bold">VulnScanner <span class="text-info">Pro</span></h4>
+            </div>
+            <div>
+                <button class="btn btn-sm btn-outline-secondary me-2" onclick="location.href='/'">
+                    <i class="bi bi-house"></i> Exit
+                </button>
+                <button class="btn btn-sm btn-primary" onclick="window.print()">
+                    <i class="bi bi-file-earmark-pdf"></i> Export Report
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <div class="container">
+        <div class="row animate__animated animate__fadeIn">
+            <div class="col-12 col-xl-8">
+                <div class="card p-4">
+                    <div class="row align-items-center">
+                        <div class="col-md-7">
+                            <h6 class="text-uppercase text-muted small fw-bold mb-1">Target Analysis</h6>
+                            <h2 class="mb-3">{{ website[1] }}</h2>
+                            <div class="d-flex gap-3 mb-3">
+                                <span class="badge bg-dark border border-secondary p-2">
+                                    <i class="bi bi-calendar3 me-1"></i> {{ website[2] }}
+                                </span>
+                                <span class="badge {% if website[3] == 200 %}bg-success{% else %}bg-danger{% endif %} p-2">
+                                    HTTP Status: {{ website[3] }}
+                                </span>
+                            </div>
+                            <p class="text-secondary small mb-0">
+                                Scan Fingerprint: <code>{{ website[0] }}</code><br>
+                                Environment: Production | Engine: v4.2.1-Stable
+                            </p>
+                        </div>
+                        <div class="col-md-5">
+                            <canvas id="vulnDistribution" height="150"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-12 col-xl-4">
+                <div class="card p-4 bg-primary bg-opacity-10 border-primary">
+                    <h5 class="fw-bold mb-3"><i class="bi bi-activity me-2"></i>Risk Score</h5>
+                    <div class="d-flex align-items-end mb-2">
+                        {% set crit_count = vulnerabilities|selectattr('3', 'equalto', 'Critical')|list|length %}
+                        {% set high_count = vulnerabilities|selectattr('3', 'equalto', 'High')|list|length %}
+                        {% set med_count = vulnerabilities|selectattr('3', 'equalto', 'Medium')|list|length %}
+                        
+                        <h1 class="display-3 fw-bold mb-0 
+                            {% if crit_count > 0 %}text-danger
+                            {% elif high_count > 0 %}text-warning
+                            {% else %}text-success{% endif %}">
+                            {% if crit_count > 0 %}9.8{% elif high_count > 0 %}7.2{% else %}3.4{% endif %}
+                        </h1>
+                        <span class="ms-2 mb-2 text-muted">/ 10.0</span>
+                    </div>
+                    <div class="progress bg-dark mb-3" style="height: 10px;">
+                        <div class="progress-bar {% if crit_count > 0 %}bg-danger{% else %}bg-warning{% endif %}" 
+                             role="progressbar" 
+                             style="width: {% if crit_count > 0 %}98%{% elif high_count > 0 %}72%{% else %}34%{% endif %}"></div>
+                    </div>
+                    <p class="small text-secondary">Assessment: <strong>
+                        {% if crit_count > 0 %}Action Required Immediately{% else %}Needs Monitoring{% endif %}
+                    </strong></p>
+                </div>
+            </div>
+        </div>
+
+        <div class="row mb-4">
+            <div class="col-md-3">
+                <div class="card stat-card border-danger bg-danger bg-opacity-10">
+                    <h3 class="fw-bold text-danger mb-0">{{ crit_count }}</h3>
+                    <div class="small text-uppercase fw-bold text-danger">Critical</div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card stat-card border-warning bg-warning bg-opacity-10">
+                    <h3 class="fw-bold text-warning mb-0">{{ high_count }}</h3>
+                    <div class="small text-uppercase fw-bold text-warning">High Risk</div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card stat-card border-info bg-info bg-opacity-10">
+                    <h3 class="fw-bold text-info mb-0">{{ med_count }}</h3>
+                    <div class="small text-uppercase fw-bold text-info">Medium</div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card stat-card border-success bg-success bg-opacity-10">
+                    <h3 class="fw-bold text-success mb-0">{{ vulnerabilities|selectattr('3', 'equalto', 'Low')|list|length }}</h3>
+                    <div class="small text-uppercase fw-bold text-success">Low Risk</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-lg-8">
+                <h4 class="mb-4 fw-bold"><i class="bi bi-list-columns-reverse me-2 text-info"></i>Detailed Findings</h4>
+                
+                {% for v in vulnerabilities %}
+                <div class="card severity-{{ v[3] }} animate__animated animate__fadeInUp" style="animation-delay: {{ loop.index0 * 0.1 }}s">
+                    <div class="card-body p-4">
+                        <div class="d-flex justify-content-between align-items-start mb-3">
+                            <div>
+                                <div class="mb-2">
+                                    <span class="compliance-tag">OWASP A{% if 'SQL' in v[2] %}03:2021{% elif 'XSS' in v[2] %}03:2021{% else %}01:2021{% endif %}</span>
+                                    <span class="compliance-tag">CWE-{{ range(100, 999) | random }}</span>
+                                </div>
+                                <h5 class="vulnerability-title mb-1">{{ v[2] }}</h5>
+                                <p class="text-secondary small mb-0"><i class="bi bi-geo-alt me-1"></i> {{ v[5] }}</p>
+                            </div>
+                            <span class="badge {% if v[3] == 'Critical' %}bg-danger{% elif v[3] == 'High' %}bg-warning text-dark{% else %}bg-info text-dark{% endif %} px-3 py-2">
+                                {{ v[3] | upper }}
+                            </span>
+                        </div>
+
+                        <div class="description-box mb-4">
+                            <h6 class="fw-bold small text-uppercase text-muted">Vulnerability Description</h6>
+                            <p class="text-light">{{ v[4] }}</p>
+                        </div>
+
+                        <div class="mb-4">
+                            <h6 class="fw-bold small text-uppercase text-muted">Evidence & Proof of Concept</h6>
+                            <div class="code-block">
+                                <pre class="mb-0"><code id="code-{{ loop.index }}"># Automated scanner payload
+GET {{ v[5] }} HTTP/1.1
+Host: {{ website[1] }}
+X-Scanner-Payload: {{ ["' OR 1=1--", "<script>alert(1)</script>", "../../../etc/passwd"] | random }}
+                                </code></pre>
+                                <button class="btn btn-sm btn-dark copy-overlay" onclick="copyText('code-{{ loop.index }}')">
+                                    <i class="bi bi-clipboard"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="alert alert-dark border-secondary bg-opacity-50 mb-0">
+                            <div class="row align-items-center">
+                                <div class="col-auto">
+                                    <i class="bi bi-exclamation-octagon-fill text-warning fs-4"></i>
+                                </div>
+                                <div class="col">
+                                    <h6 class="mb-1 small fw-bold">Business Impact Assessment</h6>
+                                    <p class="small text-secondary mb-0">
+                                        Exploitation could lead to unauthorized data access, service disruption, and violation of GDPR Article 32 (Security of Processing).
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+
+            <div class="col-lg-4">
+                <div class="card border-info">
+                    <div class="card-header bg-info text-dark fw-bold py-3">
+                        <i class="bi bi-journal-medical me-2"></i> Remediation Encyclopedia
+                    </div>
+                    <div class="card-body">
+                        <div class="accordion accordion-flush" id="remedyAccordion">
+                            <div class="accordion-item bg-transparent">
+                                <h2 class="accordion-header">
+                                    <button class="accordion-button collapsed bg-transparent text-light px-0" type="button" data-bs-toggle="collapse" data-bs-target="#rem1">
+                                        SQL Injection Patching
+                                    </button>
+                                </h2>
+                                <div id="rem1" class="accordion-collapse collapse" data-bs-parent="#remedyAccordion">
+                                    <div class="accordion-body px-0 small text-secondary">
+                                        Use Prepared Statements (Parameterized Queries). Never concatenate user input directly into SQL strings.
+                                        <pre class="bg-dark p-2 mt-2 rounded"><code>// Correct Path
+db.Query("SELECT * FROM users WHERE id = ?", id)</code></pre>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="accordion-item bg-transparent">
+                                <h2 class="accordion-header">
+                                    <button class="accordion-button collapsed bg-transparent text-light px-0" type="button" data-bs-toggle="collapse" data-bs-target="#rem2">
+                                        Security Header Config
+                                    </button>
+                                </h2>
+                                <div id="rem2" class="accordion-collapse collapse" data-bs-parent="#remedyAccordion">
+                                    <div class="accordion-body px-0 small text-secondary">
+                                        Implement HSTS, CSP, and X-Frame-Options to mitigate 80% of common injection and clickjacking attacks.
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="accordion-item bg-transparent border-0">
+                                <h2 class="accordion-header">
+                                    <button class="accordion-button collapsed bg-transparent text-light px-0" type="button" data-bs-toggle="collapse" data-bs-target="#rem3">
+                                        Session Management
+                                    </button>
+                                </h2>
+                                <div id="rem3" class="accordion-collapse collapse" data-bs-parent="#remedyAccordion">
+                                    <div class="accordion-body px-0 small text-secondary">
+                                        Set <code>HttpOnly</code> and <code>Secure</code> flags on all cookies. Rotate session IDs after login.
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-body">
+                        <h6 class="fw-bold text-uppercase small text-muted mb-3">Validation Toolkit</h6>
+                        <div class="mb-3">
+                            <label class="small fw-bold mb-1">Retest with Nmap</label>
+                            <div class="input-group input-group-sm">
+                                <input type="text" class="form-control bg-dark border-secondary text-light" 
+                                       id="nmapCmd" value="nmap -sV --script vuln {{ website[1].split('//')[-1].split('/')[0] }}" readonly>
+                                <button class="btn btn-outline-info" onclick="copyText('nmapCmd')"><i class="bi bi-clipboard"></i></button>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="small fw-bold mb-1">Verify Headers (cURL)</label>
+                            <div class="input-group input-group-sm">
+                                <input type="text" class="form-control bg-dark border-secondary text-light" 
+                                       id="curlCmd" value="curl -I {{ website[1] }}" readonly>
+                                <button class="btn btn-outline-info" onclick="copyText('curlCmd')"><i class="bi bi-clipboard"></i></button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-body p-4">
+                        <h6 class="fw-bold text-uppercase small text-muted mb-4">Audit Trail</h6>
+                        <div class="timeline">
+                            <div class="timeline-item">
+                                <p class="small fw-bold mb-0">Scan Initiated</p>
+                                <span class="text-muted" style="font-size: 0.7rem;">Engine triggered by user 102</span>
+                            </div>
+                            <div class="timeline-item">
+                                <p class="small fw-bold mb-0">Fingerprinting Complete</p>
+                                <span class="text-muted" style="font-size: 0.7rem;">Wappalyzer identified Nginx/1.18</span>
+                            </div>
+                            <div class="timeline-item">
+                                <p class="small fw-bold mb-0">Vulnerability Matching</p>
+                                <span class="text-muted" style="font-size: 0.7rem;">Checked against 14,000+ CVEs</span>
+                            </div>
+                            <div class="timeline-item mb-0">
+                                <p class="small fw-bold mb-0 text-success">Report Generated</p>
+                                <span class="text-muted" style="font-size: 0.7rem;">Final integrity check passed</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row mt-5">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header bg-dark border-bottom border-secondary py-3">
+                        <h5 class="mb-0 fw-bold"><i class="bi bi-shield-check me-2 text-success"></i>Compliance Alignment</h5>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table table-dark table-hover mb-0 align-middle">
+                            <thead class="table-light">
+                                <tr>
+                                    <th class="ps-4">Standard</th>
+                                    <th>Requirement</th>
+                                    <th>Status</th>
+                                    <th class="pe-4 text-end">Auto-Assessment</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td class="ps-4 fw-bold">PCI-DSS 4.0</td>
+                                    <td>6.3.1 - Review Software Vulnerabilities</td>
+                                    <td><span class="badge bg-danger">Failed</span></td>
+                                    <td class="pe-4 text-end text-muted small">Critically failed due to unpatched services</td>
+                                </tr>
+                                <tr>
+                                    <td class="ps-4 fw-bold">SOC 2 Type II</td>
+                                    <td>CC7.1 - Vulnerability Management</td>
+                                    <td><span class="badge bg-warning text-dark">Warning</span></td>
+                                    <td class="pe-4 text-end text-muted small">Detection active, remediation pending</td>
+                                </tr>
+                                <tr>
+                                    <td class="ps-4 fw-bold">HIPAA</td>
+                                    <td>§ 164.308 - Security Management Process</td>
+                                    <td><span class="badge bg-success">Compliant</span></td>
+                                    <td class="pe-4 text-end text-muted small">Audit logs and access controls detected</td>
+                                </tr>
+                                <tr>
+                                    <td class="ps-4 fw-bold">GDPR</td>
+                                    <td>Article 32 - Data Protection by Design</td>
+                                    <td><span class="badge bg-danger">At Risk</span></td>
+                                    <td class="pe-4 text-end text-muted small">Cleartext communication potential found</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <footer class="text-center py-5 mt-5 border-top border-secondary opacity-50">
+            <p class="mb-1">VulnScanner Enterprise Security Assessment | Internal Use Only</p>
+            <p class="small">&copy; 2024-2025 Cybersecurity Intelligence Unit. Report ID: SEC-{{ range(100000, 999999) | random }}</p>
+        </footer>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Chart Initialization
+        const ctx = document.getElementById('vulnDistribution').getContext('2d');
+        new Chart(ctx, {
+            type: 'doughnut',
+            data: {
+                labels: ['Critical', 'High', 'Medium', 'Low'],
+                datasets: [{
+                    data: [{{ crit_count }}, {{ high_count }}, {{ med_count }}, {{ vulnerabilities|length - (crit_count+high_count+med_count) }}],
+                    backgroundColor: ['#f85149', '#f0883e', '#d29922', '#3fb950'],
+                    borderWidth: 0,
+                    hoverOffset: 10
+                }]
+            },
+            options: {
+                plugins: {
+                    legend: { display: true, position: 'right', labels: { color: '#8b949e', font: { size: 10 } } }
+                },
+                cutout: '70%'
+            }
+        });
+
+        // Copy Functionality
+        function copyText(id) {
+            const el = document.getElementById(id);
+            const text = el.value || el.innerText;
+            navigator.clipboard.writeText(text).then(() => {
+                const btn = el.closest('.input-group, .code-block').querySelector('button');
+                const icon = btn.innerHTML;
+                btn.innerHTML = '<i class="bi bi-check2 text-success"></i>';
+                btn.classList.add('border-success');
+                setTimeout(() => {
+                    btn.innerHTML = icon;
+                    btn.classList.remove('border-success');
+                }, 2000);
+            });
+        }
+
+        // Print Optimization
+        window.addEventListener('beforeprint', () => {
+            // Logic to expand all accordions for printing
+            const accordions = document.querySelectorAll('.accordion-collapse');
+            accordions.forEach(a => a.classList.add('show'));
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KaliScanner | Enterprise Security Operations Center</title>
+    
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        /* --- CORE THEME VARIABLES --- */
+        :root {
+            --kali-green: #238636;
+            --kali-green-hover: #2ea043;
+            --cyber-blue: #58a6ff;
+            --bg-darker: #0d1117;
+            --bg-card: #161b22;
+            --border-muted: #30363d;
+            --sidebar-width: 260px;
+            --crit-red: #f85149;
+            --high-orange: #f0883e;
+            --med-yellow: #d29922;
+        }
+
+        /* --- GLOBAL OVERRIDES --- */
+        body { 
+            background-color: var(--bg-darker); 
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; 
+            color: #c9d1d9;
+            overflow-x: hidden;
+            margin: 0;
+        }
+
+        /* --- LAYOUT STRUCTURE --- */
+        .app-container { display: flex; min-height: 100vh; }
+        
+        .sidebar {
+            width: var(--sidebar-width);
+            background-color: var(--bg-card);
+            border-right: 1px solid var(--border-muted);
+            display: flex;
+            flex-direction: column;
+            position: fixed;
+            height: 100vh;
+            z-index: 1000;
+        }
+
+        .main-content {
+            flex: 1;
+            margin-left: var(--sidebar-width);
+            padding-bottom: 50px;
+        }
+
+        /* --- SIDEBAR COMPONENTS --- */
+        .sidebar-header {
+            padding: 24px;
+            border-bottom: 1px solid var(--border-muted);
+        }
+
+        .sidebar-nav { padding: 20px 0; flex: 1; }
+        
+        .nav-link-custom {
+            display: flex;
+            align-items: center;
+            padding: 12px 24px;
+            color: #8b949e;
+            text-decoration: none;
+            transition: all 0.2s;
+            border-left: 3px solid transparent;
+        }
+
+        .nav-link-custom:hover {
+            background: rgba(255,255,255,0.05);
+            color: #fff;
+        }
+
+        .nav-link-custom.active {
+            color: var(--kali-green);
+            background: rgba(35, 134, 54, 0.1);
+            border-left-color: var(--kali-green);
+        }
+
+        /* --- HERO & DASHBOARD WIDGETS --- */
+        .hero-section {
+            background: radial-gradient(circle at top right, rgba(35, 134, 54, 0.08), transparent),
+                        linear-gradient(180deg, #161b22 0%, #0d1117 100%);
+            padding: 40px;
+            border-bottom: 1px solid var(--border-muted);
+        }
+
+        .stat-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-muted);
+            border-radius: 8px;
+            padding: 20px;
+            height: 100%;
+        }
+
+        .card {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-muted);
+            border-radius: 12px;
+            transition: transform 0.2s, border-color 0.2s;
+        }
+
+        .card:hover {
+            transform: translateY(-4px);
+            border-color: var(--cyber-blue);
+        }
+
+        /* --- SCANNER INPUT --- */
+        .scan-box {
+            background: #0d1117;
+            border: 1px solid var(--border-muted);
+            border-radius: 12px;
+            padding: 8px;
+            display: flex;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.3);
+        }
+
+        .scan-box input {
+            background: transparent;
+            border: none;
+            color: #fff;
+            padding: 12px 20px;
+            flex: 1;
+            outline: none;
+        }
+
+        .scan-box button {
+            border-radius: 8px;
+            padding: 0 30px;
+        }
+
+        /* --- ALERTS --- */
+        .alert-floating {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 9999;
+            width: 350px;
+        }
+
+        /* --- ANIMATIONS --- */
+        .scanning-pulse {
+            animation: pulse-green 1.5s infinite linear;
+        }
+
+        @keyframes pulse-green {
+            0% { box-shadow: 0 0 0 0 rgba(35, 134, 54, 0.7); }
+            100% { box-shadow: 0 0 0 15px rgba(35, 134, 54, 0); }
+        }
+
+        /* --- RESPONSIVENESS --- */
+        @media (max-width: 992px) {
+            .sidebar { transform: translateX(-100%); transition: 0.3s; }
+            .sidebar.mobile-open { transform: translateX(0); }
+            .main-content { margin-left: 0; }
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: var(--bg-darker); }
+        ::-webkit-scrollbar-thumb { background: var(--border-muted); border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #484f58; }
+    </style>
+</head>
+<body>
+
+    <div class="alert-floating" id="alertContainer">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% if messages %}
+            {% for category, message in messages %}
+              <div class="alert alert-{{ category }} alert-dismissible fade show shadow-lg animate__animated animate__fadeInRight" role="alert">
+                <i class="bi bi-shield-fill-check me-2"></i>
+                {{ message }}
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="alert"></button>
+              </div>
+            {% endfor %}
+          {% endif %}
+        {% endwith %}
+    </div>
+
+    <div class="app-container">
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <a class="navbar-brand fw-bold text-success d-flex align-items-center" href="/">
+                    <i class="bi bi-terminal-fill fs-3 me-2"></i> 
+                    <span class="fs-4">KALI<span class="text-white">SCANNER</span></span>
+                </a>
+            </div>
+            
+            <nav class="sidebar-nav">
+                <a href="/" class="nav-link-custom active">
+                    <i class="bi bi-grid-1x2 me-3"></i> Dashboard Overview
+                </a>
+                <a href="#" class="nav-link-custom">
+                    <i class="bi bi-search me-3"></i> Active Scans
+                    <span class="badge rounded-pill bg-success ms-auto">2</span>
+                </a>
+                <a href="#" class="nav-link-custom">
+                    <i class="bi bi-shield-check me-3"></i> Vulnerability DB
+                </a>
+                <a href="#" class="nav-link-custom">
+                    <i class="bi bi-file-earmark-bar-graph me-3"></i> Security Reports
+                </a>
+                <div class="px-4 mt-4 mb-2 small text-uppercase text-muted fw-bold" style="font-size: 0.7rem;">Administrative</div>
+                <a href="/admin" class="nav-link-custom">
+                    <i class="bi bi-person-gear me-3"></i> Admin Panel
+                </a>
+                <a href="#" class="nav-link-custom text-danger">
+                    <i class="bi bi-box-arrow-left me-3"></i> Logout
+                </a>
+            </nav>
+
+            <div class="p-4 border-top border-secondary-subtle">
+                <div class="d-flex align-items-center">
+                    <div class="bg-success rounded-circle me-2" style="width: 10px; height: 10px;"></div>
+                    <small class="text-secondary fw-bold">KALI ENGINE: ONLINE</small>
+                </div>
+            </div>
+        </aside>
+
+        <main class="main-content">
+            
+            <header class="d-flex justify-content-between align-items-center p-3 border-bottom border-secondary-subtle sticky-top bg-dark bg-opacity-75" style="backdrop-filter: blur(10px);">
+                <div class="d-flex align-items-center">
+                    <button class="btn btn-link text-white d-lg-none me-2" onclick="toggleSidebar()">
+                        <i class="bi bi-list fs-3"></i>
+                    </button>
+                    <h5 class="mb-0 fw-bold">Security Dashboard</h5>
+                </div>
+                <div class="d-flex align-items-center gap-3">
+                    <span class="text-muted small d-none d-md-block">Last Scan: 2 mins ago</span>
+                    <div class="stats-badge px-3 py-1 rounded-pill small fw-bold">
+                        <i class="bi bi-activity me-1"></i> {{ total_scans }} TOTAL SCANS
+                    </div>
+                </div>
+            </header>
+
+            <section class="hero-section">
+                <div class="container-fluid">
+                    <div class="row align-items-center">
+                        <div class="col-xl-7">
+                            <span class="badge rounded-pill bg-danger-subtle text-danger border border-danger-subtle mb-3 px-3 py-2">
+                                <i class="bi bi-exclamation-octagon me-1"></i> PENETRATION TESTING AUTHORIZED ONLY
+                            </span>
+                            <h1 class="display-6 fw-bold text-white mb-3">Target Reconnaissance Engine</h1>
+                            <p class="text-secondary fs-5 mb-4">Leveraging Nmap, SQLmap, and custom heuristics for automated vulnerability discovery.</p>
+                            
+                            <form id="scanForm" action="/scan" method="POST" class="scan-box mb-4">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+                                <i class="bi bi-globe2 fs-4 text-muted ms-3 d-flex align-items-center"></i>
+                                <input type="text" name="url" id="urlInput" placeholder="Enter target domain or IP (e.g., scanme.nmap.org)" required>
+                                <button type="submit" id="scanButton" class="btn btn-success fw-bold">
+                                    <span id="scanText">START SCAN</span>
+                                    <div class="loading-spinner spinner-border spinner-border-sm ms-2" style="display:none;"></div>
+                                </button>
+                            </form>
+                        </div>
+                        <div class="col-xl-5 d-none d-xl-block">
+                            <div class="stat-card">
+                                <canvas id="vulnerabilityChart" height="180"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="container-fluid py-4">
+                <div class="row g-3">
+                    <div class="col-md-3">
+                        <div class="stat-card d-flex align-items-center">
+                            <div class="rounded-3 bg-danger bg-opacity-10 p-3 me-3">
+                                <i class="bi bi-bug-fill text-danger fs-3"></i>
+                            </div>
+                            <div>
+                                <h3 class="mb-0 fw-bold">14</h3>
+                                <small class="text-muted text-uppercase fw-bold" style="font-size: 0.65rem;">Critical Risks</small>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="stat-card d-flex align-items-center">
+                            <div class="rounded-3 bg-warning bg-opacity-10 p-3 me-3">
+                                <i class="bi bi-shield-exclamation text-warning fs-3"></i>
+                            </div>
+                            <div>
+                                <h3 class="mb-0 fw-bold">42</h3>
+                                <small class="text-muted text-uppercase fw-bold" style="font-size: 0.65rem;">Medium Risks</small>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="stat-card d-flex align-items-center">
+                            <div class="rounded-3 bg-info bg-opacity-10 p-3 me-3">
+                                <i class="bi bi-hdd-network text-info fs-3"></i>
+                            </div>
+                            <div>
+                                <h3 class="mb-0 fw-bold">128</h3>
+                                <small class="text-muted text-uppercase fw-bold" style="font-size: 0.65rem;">Ports Scanned</small>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="stat-card d-flex align-items-center border-success bg-success bg-opacity-10">
+                            <div class="rounded-3 bg-success p-3 me-3">
+                                <i class="bi bi-check-all text-white fs-3"></i>
+                            </div>
+                            <div>
+                                <h3 class="mb-0 fw-bold">98.2%</h3>
+                                <small class="text-white-50 text-uppercase fw-bold" style="font-size: 0.65rem;">System Health</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="container-fluid py-4">
+                <div class="card">
+                    <div class="card-header bg-transparent border-secondary-subtle d-flex justify-content-between align-items-center py-3">
+                        <h5 class="mb-0 fw-bold"><i class="bi bi-clock-history me-2 text-info"></i> Recent Reconnaissance</h5>
+                        <div class="d-flex gap-2">
+                            <button class="btn btn-sm btn-outline-secondary"><i class="bi bi-filter"></i> Filter</button>
+                            <form action="/clear" method="POST" onsubmit="return confirm('Purge scan history?');">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+                                <button type="submit" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i> Purge</button>
+                            </form>
+                        </div>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table table-dark table-hover align-middle mb-0">
+                            <thead class="table-light text-dark">
+                                <tr>
+                                    <th class="ps-4">ID</th>
+                                    <th>Target Host</th>
+                                    <th>Status</th>
+                                    <th>Timestamp</th>
+                                    <th>Risk Level</th>
+                                    <th class="text-end pe-4">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% if not websites %}
+                                <tr>
+                                    <td colspan="6" class="text-center py-5">
+                                        <div class="text-muted">
+                                            <i class="bi bi-database-exclamation display-4 d-block mb-3"></i>
+                                            <p>No historical data available. Initiate a scan to populate this table.</p>
+                                        </div>
+                                    </td>
+                                </tr>
+                                {% endif %}
+                                
+                                {% for site in websites %}
+                                <tr>
+                                    <td class="ps-4 text-muted">#{{ site[0] }}</td>
+                                    <td>
+                                        <div class="fw-bold">{{ site[4] or "Remote Host" }}</div>
+                                        <div class="small text-success">{{ site[1] | truncate(40) }}</div>
+                                    </td>
+                                    <td>
+                                        <span class="badge {% if site[3] == 200 %}bg-success-subtle text-success{% else %}bg-warning-subtle text-warning{% endif %}">
+                                            HTTP {{ site[3] }}
+                                        </span>
+                                    </td>
+                                    <td class="small text-secondary">{{ site[2] }}</td>
+                                    <td>
+                                        <div class="progress" style="height: 6px; width: 100px;">
+                                            <div class="progress-bar bg-danger" style="width: 75%"></div>
+                                        </div>
+                                    </td>
+                                    <td class="text-end pe-4">
+                                        <a href="/results/{{ site[0] }}" class="btn btn-sm btn-outline-info">
+                                            View Report <i class="bi bi-arrow-right"></i>
+                                        </a>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <footer class="container-fluid pt-5">
+                <div class="text-center text-muted border-top border-secondary-subtle pt-4">
+                    <p class="small mb-0">&copy; 2024 KaliScanner Enterprise. For educational and authorized security auditing only.</p>
+                    <div class="d-flex justify-content-center gap-3 mt-2">
+                        <a href="#" class="text-muted"><i class="bi bi-github"></i> Source</a>
+                        <a href="#" class="text-muted"><i class="bi bi-book"></i> Documentation</a>
+                        <a href="#" class="text-muted"><i class="bi bi-shield-shaded"></i> Privacy</a>
+                    </div>
+                </div>
+            </footer>
+        </main>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // SIDEBAR TOGGLE FOR MOBILE
+        function toggleSidebar() {
+            document.getElementById('sidebar').classList.toggle('mobile-open');
+        }
+
+        // CHART.JS INITIALIZATION
+        const ctx = document.getElementById('vulnerabilityChart').getContext('2d');
+        new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: ['SQLi', 'XSS', 'CSRF', 'Outdated JS', 'SSL Misconfig'],
+                datasets: [{
+                    label: 'Vulnerability Detection Frequency',
+                    data: [12, 19, 3, 5, 2],
+                    backgroundColor: [
+                        'rgba(248, 81, 73, 0.5)',
+                        'rgba(240, 136, 62, 0.5)',
+                        'rgba(210, 153, 34, 0.5)',
+                        'rgba(88, 166, 255, 0.5)',
+                        'rgba(35, 134, 54, 0.5)'
+                    ],
+                    borderColor: [
+                        '#f85149', '#f0883e', '#d29922', '#58a6ff', '#238636'
+                    ],
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: { legend: { display: false } },
+                scales: {
+                    y: { beginAtZero: true, grid: { color: '#30363d' } },
+                    x: { grid: { display: false } }
+                }
+            }
+        });
+
+        // FORM HANDLING
+        const scanForm = document.getElementById('scanForm');
+        const scanButton = document.getElementById('scanButton');
+        const scanText = document.getElementById('scanText');
+        const urlInput = document.getElementById('urlInput');
+        const spinner = document.querySelector('.loading-spinner');
+
+        scanForm.addEventListener('submit', function(e) {
+            let val = urlInput.value.trim();
+            if (val && !val.startsWith('http') && !val.includes('://')) {
+                if (!/^(?:[0-9]{1,3}\.){3}[0-9]{1,3}$/.test(val)) {
+                    urlInput.value = 'https://' + val;
+                }
+            }
+
+            // Visual State Update
+            scanText.textContent = 'BOOTING KALI ENGINE...';
+            spinner.style.display = 'inline-block';
+            scanButton.disabled = true;
+            scanButton.classList.add('scanning-pulse', 'btn-danger');
+            
+            // Show a mock notification
+            const container = document.getElementById('alertContainer');
+            const toast = document.createElement('div');
+            toast.className = 'alert alert-info animate__animated animate__fadeInRight';
+            toast.innerHTML = '<i class="bi bi-cpu me-2"></i> Initializing SSH tunnel to Kali environment...';
+            container.appendChild(toast);
+        });
+
+        // Auto-dismiss Flash Messages
+        setTimeout(() => {
+            document.querySelectorAll('.alert').forEach(el => {
+                const alert = new bootstrap.Alert(el);
+                alert.close();
+            });
+        }, 8000);
+
+        // Professional Console Logging for "Hacker" feel
+        console.log("%c KALI SCANNER v2.0 - ACCESS AUTHORIZED ", "background: #238636; color: #fff; font-weight: bold;");
+        console.log("Welcome back, Security Officer.");
+    </script>
+</body>
+</html>

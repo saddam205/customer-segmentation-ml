@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html>
+<head><title>Scanning...</title><link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}"></head>
+<body>
+    <div class="container"><h1>Scan Initiated</h1><p>Returning to home...</p>
+    <script>setTimeout(function(){ window.location.href = "/"; }, 2000);</script>
+    </div>
+</body>
+</html><!DOCTYPE html>
+<html lang="en" data-bs-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Scanning Target...</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
+    <style>
+        body { 
+            background-color: #0d1117; 
+            height: 100vh; 
+            display: flex; 
+            align-items: center; 
+            justify-content: center;
+        }
+        .scan-card {
+            background-color: #161b22;
+            border: 1px solid #30363d;
+            border-radius: 15px;
+            max-width: 500px;
+            width: 100%;
+            padding: 2rem;
+            text-align: center;
+        }
+        .spinner-border {
+            width: 3rem;
+            height: 3rem;
+            color: #238636;
+        }
+        .progress {
+            height: 8px;
+            background-color: #0d1117;
+            margin-top: 20px;
+        }
+        .progress-bar {
+            background-color: #238636;
+        }
+        .terminal-text {
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 0.9rem;
+            color: #8b949e;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container d-flex justify-content-center">
+        <div class="scan-card shadow-lg">
+            <div class="spinner-border mb-4" role="status">
+                <span class="visually-hidden">Loading...</span>
+            </div>
+            
+            <h2 class="h4 text-light">Initializing Engine</h2>
+            <p class="text-secondary">Analyzing <code>{{ url }}</code> for vulnerabilities...</p>
+
+            <div class="progress rounded-pill">
+                <div id="scan-bar" class="progress-bar progress-bar-striped progress-bar-animated" role="progressbar" style="width: 0%"></div>
+            </div>
+
+            <div class="mt-4 terminal-text">
+                <div id="status-msg">> Initializing modules...</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Simulation of progress for better UX
+        const bar = document.getElementById('scan-bar');
+        const msg = document.getElementById('status-msg');
+        const statuses = [
+            "> Requesting headers...",
+            "> Analyzing HTML body...",
+            "> Checking for SQLi patterns...",
+            "> Searching for leaked API keys...",
+            "> Finalizing report..."
+        ];
+
+        let width = 0;
+        let statusIdx = 0;
+
+        const interval = setInterval(() => {
+            width += 5;
+            bar.style.width = width + "%";
+            
+            if (width % 20 === 0 && statusIdx < statuses.length) {
+                msg.innerText = statuses[statusIdx];
+                statusIdx++;
+            }
+
+            if (width >= 100) {
+                clearInterval(interval);
+                window.location.href = "/";
+            }
+        }, 100); // Completes in 2 seconds to match your backend logic
+    </script>
+</body>
+</html>

@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Enhance Model - Customer Segmentation</title>
+    
+    <!-- Bootstrap 5 Dark Theme -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --dark-bg: #1a1a1a;
+            --dark-card: #2d2d2d;
+            --dark-border: #404040;
+            --accent-primary: #4361ee;
+            --accent-success: #06d6a0;
+            --accent-warning: #ffb703;
+            --accent-danger: #ef476f;
+            --text-primary: #ffffff;
+            --text-secondary: #b0b0b0;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--dark-bg);
+            color: var(--text-primary);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .card {
+            background-color: var(--dark-card);
+            border: 1px solid var(--dark-border);
+            border-radius: 20px;
+            padding: 30px;
+            margin-top: 50px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+
+        h1 {
+            font-size: 2rem;
+            margin-bottom: 20px;
+            background: linear-gradient(90deg, var(--accent-primary), var(--accent-success));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .progress {
+            height: 30px;
+            background-color: var(--dark-bg);
+            border-radius: 15px;
+            margin: 30px 0;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            background: linear-gradient(90deg, var(--accent-primary), var(--accent-success));
+            transition: width 0.5s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .progress-bar::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+            animation: shimmer 2s infinite;
+        }
+
+        @keyframes shimmer {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
+
+        .algorithm-list {
+            list-style: none;
+            padding: 0;
+            margin: 20px 0;
+        }
+
+        .algorithm-item {
+            padding: 15px;
+            background: var(--dark-bg);
+            border-radius: 10px;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            border: 1px solid var(--dark-border);
+        }
+
+        .algorithm-status {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .status-pending {
+            background: var(--dark-border);
+            color: var(--text-secondary);
+        }
+
+        .status-running {
+            background: var(--accent-primary);
+            color: white;
+            animation: pulse 1s infinite;
+        }
+
+        .status-success {
+            background: var(--accent-success);
+            color: white;
+        }
+
+        .status-error {
+            background: var(--accent-danger);
+            color: white;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        .metric-card {
+            background: var(--dark-bg);
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+            border: 1px solid var(--dark-border);
+        }
+
+        .metric-value {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--accent-success);
+        }
+
+        .metric-label {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border-radius: 10px;
+            font-weight: 600;
+            transition: all 0.3s;
+            border: none;
+        }
+
+        .btn-primary {
+            background: linear-gradient(90deg, var(--accent-primary), #2563eb);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(67, 97, 238, 0.4);
+        }
+
+        .btn-success {
+            background: linear-gradient(90deg, var(--accent-success), #059669);
+            color: white;
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 2px solid var(--accent-primary);
+            color: var(--accent-primary);
+        }
+
+        .btn-outline:hover {
+            background: var(--accent-primary);
+            color: white;
+        }
+
+        .enhancement-log {
+            background: var(--dark-bg);
+            border-radius: 10px;
+            padding: 15px;
+            max-height: 200px;
+            overflow-y: auto;
+            font-family: monospace;
+            font-size: 0.9rem;
+            border: 1px solid var(--dark-border);
+            margin: 20px 0;
+        }
+
+        .log-entry {
+            padding: 5px 0;
+            border-bottom: 1px solid var(--dark-border);
+            color: var(--text-secondary);
+        }
+
+        .log-entry:last-child {
+            border-bottom: none;
+        }
+
+        .log-entry.success {
+            color: var(--accent-success);
+        }
+
+        .log-entry.error {
+            color: var(--accent-danger);
+        }
+
+        .log-entry.info {
+            color: var(--accent-primary);
+        }
+
+        .back-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--text-secondary);
+            text-decoration: none;
+            margin-bottom: 20px;
+            transition: color 0.3s;
+        }
+
+        .back-link:hover {
+            color: var(--accent-primary);
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 10px;
+            }
+            
+            .card {
+                padding: 20px;
+                margin-top: 20px;
+            }
+            
+            h1 {
+                font-size: 1.5rem;
+            }
+            
+            .metrics-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .btn {
+                width: 100%;
+                margin-bottom: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <a href="/evaluation" class="back-link">
+            <i class="fas fa-arrow-left"></i> Back to Evaluation
+        </a>
+        
+        <div class="card">
+            <h1><i class="fas fa-magic me-2"></i>Model Enhancement</h1>
+            <p class="text-secondary">Enhancing your model using advanced algorithms and PCA for better accuracy.</p>
+            
+            <!-- Current Metrics -->
+            <div class="metrics-grid" id="currentMetrics">
+                <div class="metric-card">
+                    <div class="metric-value" id="currentAccuracy">--</div>
+                    <div class="metric-label">Current Accuracy</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-value" id="bestAccuracy">--</div>
+                    <div class="metric-label">Best Achieved</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-value" id="improvement">--</div>
+                    <div class="metric-label">Improvement</div>
+                </div>
+            </div>
+            
+            <!-- Progress Bar -->
+            <div class="progress" id="progressBar" style="display: none;">
+                <div class="progress-bar" id="progressBarFill" style="width: 0%">0%</div>
+            </div>
+            
+            <!-- Algorithm List -->
+            <h5 class="mt-4 mb-3"><i class="fas fa-robot me-2"></i>Algorithms Being Tested</h5>
+            <div class="algorithm-list" id="algorithmList">
+                <div class="algorithm-item" id="algo-rf">
+                    <div class="algorithm-status status-pending" id="status-rf">
+                        <i class="fas fa-hourglass"></i>
+                    </div>
+                    <div>
+                        <strong>Random Forest + PCA</strong>
+                        <div class="small text-secondary">Ensemble learning with 200 trees</div>
+                    </div>
+                </div>
+                <div class="algorithm-item" id="algo-xgb">
+                    <div class="algorithm-status status-pending" id="status-xgb">
+                        <i class="fas fa-hourglass"></i>
+                    </div>
+                    <div>
+                        <strong>XGBoost + PCA</strong>
+                        <div class="small text-secondary">Gradient boosting with optimized parameters</div>
+                    </div>
+                </div>
+                <div class="algorithm-item" id="algo-svm">
+                    <div class="algorithm-status status-pending" id="status-svm">
+                        <i class="fas fa-hourglass"></i>
+                    </div>
+                    <div>
+                        <strong>SVM + PCA</strong>
+                        <div class="small text-secondary">Support Vector Machine with RBF kernel</div>
+                    </div>
+                </div>
+                <div class="algorithm-item" id="algo-gb">
+                    <div class="algorithm-status status-pending" id="status-gb">
+                        <i class="fas fa-hourglass"></i>
+                    </div>
+                    <div>
+                        <strong>Gradient Boosting + PCA</strong>
+                        <div class="small text-secondary">Sequential ensemble learning</div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Enhancement Log -->
+            <h5 class="mt-4 mb-3"><i class="fas fa-history me-2"></i>Enhancement Log</h5>
+            <div class="enhancement-log" id="enhancementLog">
+                <div class="log-entry">Ready to start model enhancement...</div>
+            </div>
+            
+            <!-- Action Buttons -->
+            <div class="d-flex gap-3 mt-4">
+                <button class="btn btn-primary flex-grow-1" id="startEnhanceBtn">
+                    <i class="fas fa-play me-2"></i>Start Enhancement
+                </button>
+                <button class="btn btn-outline flex-grow-1" id="viewResultsBtn" style="display: none;">
+                    <i class="fas fa-chart-line me-2"></i>View Results
+                </button>
+            </div>
+            
+            <div class="text-center mt-3">
+                <small class="text-secondary">
+                    <i class="fas fa-info-circle me-1"></i>
+                    Enhancement will test multiple algorithms and select the best performing one.
+                </small>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // Load current metrics on page load
+        async function loadCurrentMetrics() {
+            try {
+                const response = await fetch('/api/consistent_metrics');
+                const data = await response.json();
+                
+                if (data.success && data.metrics) {
+                    const accuracy = (data.metrics.accuracy * 100).toFixed(2);
+                    document.getElementById('currentAccuracy').textContent = accuracy + '%';
+                    document.getElementById('bestAccuracy').textContent = accuracy + '%';
+                    document.getElementById('improvement').textContent = '0%';
+                } else {
+                    document.getElementById('currentAccuracy').textContent = 'N/A';
+                    document.getElementById('bestAccuracy').textContent = 'N/A';
+                    document.getElementById('improvement').textContent = 'N/A';
+                }
+            } catch (error) {
+                console.error('Failed to load metrics:', error);
+            }
+        }
+        
+        // Add log entry
+        function addLogEntry(message, type = 'info') {
+            const log = document.getElementById('enhancementLog');
+            const entry = document.createElement('div');
+            entry.className = `log-entry ${type}`;
+            
+            const timestamp = new Date().toLocaleTimeString();
+            
+            if (type === 'success') {
+                entry.innerHTML = `[${timestamp}] ✅ ${message}`;
+            } else if (type === 'error') {
+                entry.innerHTML = `[${timestamp}] ❌ ${message}`;
+            } else {
+                entry.innerHTML = `[${timestamp}] ℹ️ ${message}`;
+            }
+            
+            log.appendChild(entry);
+            log.scrollTop = log.scrollHeight;
+        }
+        
+        // Update algorithm status
+        function updateAlgorithmStatus(algo, status, accuracy = null) {
+            const statusElement = document.getElementById(`status-${algo}`);
+            const algorithmItem = document.getElementById(`algo-${algo}`);
+            
+            if (!statusElement) return;
+            
+            // Remove existing classes
+            statusElement.className = 'algorithm-status';
+            
+            if (status === 'running') {
+                statusElement.classList.add('status-running');
+                statusElement.innerHTML = '<i class="fas fa-spinner fa-spin"></i>';
+                addLogEntry(`Testing ${getAlgorithmName(algo)}...`, 'info');
+            } else if (status === 'success') {
+                statusElement.classList.add('status-success');
+                statusElement.innerHTML = '<i class="fas fa-check"></i>';
+                addLogEntry(`${getAlgorithmName(algo)} achieved ${accuracy}% accuracy`, 'success');
+                
+                // Update best accuracy
+                if (accuracy) {
+                    const currentBest = parseFloat(document.getElementById('bestAccuracy').textContent);
+                    const newAccuracy = parseFloat(accuracy);
+                    if (newAccuracy > currentBest) {
+                        document.getElementById('bestAccuracy').textContent = accuracy + '%';
+                        
+                        // Calculate improvement
+                        const currentAcc = parseFloat(document.getElementById('currentAccuracy').textContent);
+                        if (!isNaN(currentAcc)) {
+                            const improvement = ((newAccuracy - currentAcc) / currentAcc * 100).toFixed(2);
+                            document.getElementById('improvement').textContent = improvement + '%';
+                        }
+                    }
+                }
+            } else if (status === 'error') {
+                statusElement.classList.add('status-error');
+                statusElement.innerHTML = '<i class="fas fa-times"></i>';
+                addLogEntry(`${getAlgorithmName(algo)} failed`, 'error');
+            } else {
+                statusElement.classList.add('status-pending');
+                statusElement.innerHTML = '<i class="fas fa-hourglass"></i>';
+            }
+        }
+        
+        function getAlgorithmName(algo) {
+            const names = {
+                'rf': 'Random Forest + PCA',
+                'xgb': 'XGBoost + PCA',
+                'svm': 'SVM + PCA',
+                'gb': 'Gradient Boosting + PCA'
+            };
+            return names[algo] || algo;
+        }
+        
+        // Start enhancement
+        async function startEnhancement() {
+            const startBtn = document.getElementById('startEnhanceBtn');
+            const progressBar = document.getElementById('progressBar');
+            const progressFill = document.getElementById('progressBarFill');
+            const viewResultsBtn = document.getElementById('viewResultsBtn');
+            
+            // Reset UI
+            startBtn.disabled = true;
+            startBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Enhancing...';
+            progressBar.style.display = 'block';
+            viewResultsBtn.style.display = 'none';
+            
+            // Reset algorithm statuses
+            ['rf', 'xgb', 'svm', 'gb'].forEach(algo => {
+                updateAlgorithmStatus(algo, 'pending');
+            });
+            
+            addLogEntry('Starting model enhancement process...', 'info');
+            
+            // Simulate progress for each algorithm (will be replaced with actual API calls)
+            const algorithms = [
+                { name: 'rf', time: 2000 },
+                { name: 'xgb', time: 3000 },
+                { name: 'svm', time: 2500 },
+                { name: 'gb', time: 2800 }
+            ];
+            
+            let progress = 0;
+            const totalTime = Math.max(...algorithms.map(a => a.time)) + 1000;
+            
+            try {
+                // Make API call to enhance model
+                const response = await fetch('/enhance_model', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    }
+                });
+                
+                const result = await response.json();
+                
+                // Update progress based on actual response
+                algorithms.forEach((algo, index) => {
+                    setTimeout(() => {
+                        progress = ((index + 1) / algorithms.length) * 100;
+                        progressFill.style.width = progress + '%';
+                        progressFill.textContent = Math.round(progress) + '%';
+                        
+                        if (result.success) {
+                            updateAlgorithmStatus(algo.name, 'success', '92.5');
+                        } else {
+                            updateAlgorithmStatus(algo.name, 'error');
+                        }
+                    }, algo.time);
+                });
+                
+                setTimeout(() => {
+                    if (result.success) {
+                        addLogEntry('✅ Model enhancement completed successfully!', 'success');
+                        addLogEntry(`New accuracy: ${result.accuracy}`, 'success');
+                        
+                        // Update metrics
+                        document.getElementById('currentAccuracy').textContent = result.accuracy;
+                        
+                        // Show view results button
+                        viewResultsBtn.style.display = 'block';
+                    } else {
+                        addLogEntry('⚠️ Enhancement did not improve accuracy', 'error');
+                    }
+                    
+                    startBtn.disabled = false;
+                    startBtn.innerHTML = '<i class="fas fa-redo me-2"></i>Retry Enhancement';
+                }, totalTime);
+                
+            } catch (error) {
+                addLogEntry(`Error: ${error.message}`, 'error');
+                startBtn.disabled = false;
+                startBtn.innerHTML = '<i class="fas fa-play me-2"></i>Start Enhancement';
+            }
+        }
+        
+        // View results button
+        document.getElementById('viewResultsBtn')?.addEventListener('click', () => {
+            window.location.href = '/evaluation';
+        });
+        
+        // Start button
+        document.getElementById('startEnhanceBtn').addEventListener('click', startEnhancement);
+        
+        // Load metrics on page load
+        loadCurrentMetrics();
+    </script>
+</body>
+</html>

@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Upload Customer Dataset</title>
+    <style>
+        :root {
+            --bg-primary: #0b0f17;
+            --bg-secondary: #0f1724;
+            --bg-tertiary: #0d1422;
+            --text-primary: #e6edf3;
+            --text-secondary: #9fb1c7;
+            --text-tertiary: #6b7f9b;
+            --border-color: #1e2a3a;
+            --border-light: #2a3b53;
+            --accent-color: #3b82f6;
+            --accent-hover: #2563eb;
+            --success-color: #10b981;
+            --error-color: #ef4444;
+        }
+
+        body {
+            margin: 0;
+            font-family: ui-sans-serif, system-ui, -apple-system, sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+        }
+
+        /* --- Loading Overlay Styles --- */
+        #loading-overlay {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(11, 15, 23, 0.85);
+            z-index: 9999;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            backdrop-filter: blur(4px);
+        }
+
+        .spinner {
+            width: 50px;
+            height: 50px;
+            border: 5px solid var(--border-light);
+            border-top: 5px solid var(--accent-color);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-bottom: 20px;
+        }
+
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+
+        .upload-container {
+            max-width: 800px;
+            margin: 50px auto;
+            padding: 30px;
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+        }
+
+        .form-group { margin-bottom: 20px; display: flex; flex-direction: column; gap: 8px; }
+        
+        input[type="file"], input[type="text"] {
+            padding: 12px;
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border-light);
+            color: white;
+            border-radius: 8px;
+        }
+
+        .btn-primary {
+            background: var(--accent-color);
+            color: white; border: none; padding: 12px 24px;
+            border-radius: 8px; cursor: pointer; font-weight: bold;
+        }
+
+        .btn-primary:disabled { background: var(--border-light); cursor: not-allowed; }
+
+        .table-item {
+            padding: 10px; border: 1px solid var(--border-light);
+            margin-top: 5px; cursor: pointer; border-radius: 6px;
+        }
+
+        .table-item:hover { background: var(--pill-bg); border-color: var(--accent-color); }
+    </style>
+</head>
+<body>
+
+    <div id="loading-overlay">
+        <div class="spinner"></div>
+        <h3 id="loading-text">Importing Database...</h3>
+        <p style="color: var(--text-tertiary)">Processing rows and updating model metrics</p>
+    </div>
+
+    <div class="upload-container">
+        <h2><i class="fas fa-database"></i> SQL Database Import</h2>
+        
+        <form id="sql-form">
+            <div class="form-group">
+                <label>1. Select SQLite File (.db)</label>
+                <input type="file" id="sqlite_file" accept=".db">
+                <button type="button" id="btn-scan" class="btn-primary" style="margin-top:10px; background:#4b5563;">Scan Tables</button>
+            </div>
+
+            <div id="table-selection" style="display:none;" class="form-group">
+                <label>2. Detected Tables (Click to select)</label>
+                <div id="table-list"></div>
+                <input type="text" id="table_name" placeholder="Table name will appear here" readonly style="margin-top:10px;">
+            </div>
+
+            <button type="submit" id="btn-submit" class="btn-primary" style="width:100%; margin-top:20px;" disabled>
+                Finalize Import
+            </button>
+        </form>
+    </div>
+
+    <script>
+        const overlay = document.getElementById('loading-overlay');
+        const btnScan = document.getElementById('btn-scan');
+        const btnSubmit = document.getElementById('btn-submit');
+
+        // 1. Scan Tables
+        btnScan.onclick = async () => {
+            const file = document.getElementById('sqlite_file').files[0];
+            if(!file) return alert("Select a file first");
+
+            btnScan.textContent = "Scanning...";
+            const formData = new FormData();
+            formData.append('sqlite_file', file);
+
+            try {
+                const res = await fetch('/test-sqlite', { method: 'POST', body: formData });
+                const data = await res.json();
+                
+                if(data.success) {
+                    const list = document.getElementById('table-list');
+                    list.innerHTML = '';
+                    data.tables.forEach(t => {
+                        const div = document.createElement('div');
+                        div.className = 'table-item';
+                        div.textContent = `📋 ${t}`;
+                        div.onclick = () => {
+                            document.getElementById('table_name').value = t;
+                            btnSubmit.disabled = false;
+                        };
+                        list.appendChild(div);
+                    });
+                    document.getElementById('table-selection').style.display = 'block';
+                }
+            } catch (e) { alert("Error connecting to DB"); }
+            btnScan.textContent = "Scan Tables";
+        };
+
+        // 2. Final Import with Loading Screen
+        document.getElementById('sql-form').onsubmit = async (e) => {
+            e.preventDefault();
+            
+            // Show Loading UI
+            overlay.style.display = 'flex';
+            
+            const formData = new FormData();
+            formData.append('sqlite_file', document.getElementById('sqlite_file').files[0]);
+            formData.append('table_name', document.getElementById('table_name').value);
+            formData.append('db_type', 'sqlite');
+
+            try {
+                const res = await fetch('/upload-sql', { method: 'POST', body: formData });
+                const data = await res.json();
+
+                if(data.success) {
+                    document.getElementById('loading-text').textContent = "Success! Redirecting...";
+                    setTimeout(() => window.location.href = '/', 1500);
+                } else {
+                    overlay.style.display = 'none';
+                    alert("Import Error: " + data.error);
+                }
+            } catch (e) {
+                overlay.style.display = 'none';
+                alert("Critical failure during import");
+            }
+        };
+    </script>
+</body>
+</html>

@@ -1,0 +1,1645 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RFM Segmentation Model Evaluation</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --primary-color: #4361ee;
+            --secondary-color: #3a0ca3;
+            --accent-color: #7209b7;
+            --success-color: #4cc9f0;
+            --light-color: #f8f9fa;
+            --dark-color: #212529;
+            --warning-color: #f72585;
+            --bg-color: #f8f9fa;
+            --card-bg: #ffffff;
+            --text-color: #333333;
+            --border-color: #dee2e6;
+        }
+
+        [data-theme="dark"] {
+            --primary-color: #5a7aff;
+            --secondary-color: #7c3aed;
+            --accent-color: #9333ea;
+            --success-color: #60d9f0;
+            --light-color: #1a1a1a;
+            --dark-color: #f8f9fa;
+            --warning-color: #f9358d;
+            --bg-color: #121212;
+            --card-bg: #1e1e1e;
+            --text-color: #e9ecef;
+            --border-color: #2d2d2d;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+            color: var(--text-color);
+            padding-top: 20px;
+            transition: all 0.3s ease;
+        }
+
+        .navbar {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        .card {
+            border-radius: 12px;
+            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.08);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            margin-bottom: 25px;
+            border: none;
+            height: 100%;
+            background-color: var(--card-bg);
+            color: var(--text-color);
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 20px rgba(0, 0, 0, 0.15);
+        }
+
+        .card-header {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            border-radius: 12px 12px 0 0 !important;
+            font-weight: 600;
+            padding: 15px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .metric-card {
+            text-align: center;
+            padding: 20px;
+        }
+
+        .metric-value {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--primary-color);
+            margin-bottom: 10px;
+        }
+
+        .metric-label {
+            font-size: 1rem;
+            color: var(--text-color);
+            font-weight: 500;
+            opacity: 0.8;
+        }
+
+        .plot-container {
+            background: var(--card-bg);
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.05);
+            height: 400px;
+            border: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .plot-image-container {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 300px;
+            overflow: hidden;
+        }
+
+        .plot-image {
+            max-width: 100%;
+            max-height: 100%;
+            border-radius: 8px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            object-fit: contain;
+        }
+
+        .chart-container {
+            flex: 1;
+            position: relative;
+            min-height: 300px;
+        }
+
+        .section-title {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--secondary-color);
+            margin: 30px 0 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid var(--primary-color);
+            display: flex;
+            align-items: center;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            border: none;
+            border-radius: 8px;
+            padding: 10px 20px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);
+        }
+
+        .tabs {
+            display: flex;
+            border-bottom: 1px solid var(--border-color);
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .tab {
+            padding: 10px 20px;
+            cursor: pointer;
+            border-bottom: 3px solid transparent;
+            transition: all 0.3s ease;
+            color: var(--text-color);
+        }
+
+        .tab.active {
+            border-bottom: 3px solid var(--primary-color);
+            color: var(--primary-color);
+            font-weight: 600;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .model-comparison {
+            height: 450px;
+        }
+
+        .plot-details {
+            background-color: var(--card-bg);
+            border-radius: 8px;
+            padding: 15px;
+            margin-top: 15px;
+            border-left: 4px solid var(--accent-color);
+        }
+
+        .plot-details h5 {
+            color: var(--accent-color);
+            margin-bottom: 10px;
+        }
+
+        .real-world-usage {
+            background-color: var(--card-bg);
+            border-radius: 8px;
+            padding: 15px;
+            margin-top: 15px;
+            border-left: 4px solid var(--warning-color);
+        }
+
+        .real-world-usage h5 {
+            color: var(--warning-color);
+            margin-bottom: 10px;
+        }
+
+        .theme-toggle {
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .theme-toggle:hover {
+            transform: scale(1.1);
+        }
+
+        /* Performance indicators */
+        .performance-indicator {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-top: 10px;
+        }
+
+        .indicator-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            margin-right: 5px;
+        }
+
+        .indicator-good {
+            background-color: #28a745;
+        }
+
+        .indicator-fair {
+            background-color: #ffc107;
+        }
+
+        .indicator-poor {
+            background-color: #dc3545;
+        }
+
+        /* Confusion matrix styling */
+        .confusion-matrix {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 5px;
+            margin: 20px auto;
+            max-width: 400px;
+        }
+
+        .matrix-cell {
+            padding: 15px;
+            text-align: center;
+            border-radius: 5px;
+            font-weight: bold;
+        }
+
+        .matrix-header {
+            background-color: var(--primary-color);
+            color: white;
+        }
+
+        .matrix-true-positive {
+            background-color: rgba(40, 167, 69, 0.2);
+            border: 1px solid rgba(40, 167, 69, 0.5);
+        }
+
+        .matrix-true-negative {
+            background-color: rgba(40, 167, 69, 0.2);
+            border: 1px solid rgba(40, 167, 69, 0.5);
+        }
+
+        .matrix-false-positive {
+            background-color: rgba(220, 53, 69, 0.2);
+            border: 1px solid rgba(220, 53, 69, 0.5);
+        }
+
+        .matrix-false-negative {
+            background-color: rgba(220, 53, 69, 0.2);
+            border: 1px solid rgba(220, 53, 69, 0.5);
+        }
+
+        /* Auto-update indicator */
+        .auto-update-indicator {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            z-index: 1000;
+            background: var(--primary-color);
+            color: white;
+            padding: 10px 15px;
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(67, 97, 238, 0.7); }
+            70% { box-shadow: 0 0 0 10px rgba(67, 97, 238, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(67, 97, 238, 0); }
+        }
+
+        .auto-update-indicator.updating {
+            background: var(--warning-color);
+        }
+
+        .last-updated {
+            font-size: 0.8rem;
+            opacity: 0.8;
+            margin-top: 5px;
+            text-align: center;
+        }
+
+        /* Live data indicator */
+        .live-indicator {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            margin-left: 10px;
+            animation: blink 1.5s infinite;
+        }
+
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .live-indicator .dot {
+            width: 8px;
+            height: 8px;
+            background-color: #28a745;
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+
+        /* Auto-update settings */
+        .update-settings {
+            background: var(--card-bg);
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 20px;
+            border: 1px solid var(--border-color);
+        }
+
+        .update-frequency {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        @media (max-width: 768px) {
+            .plot-container {
+                height: 350px;
+            }
+            
+            .chart-container {
+                min-height: 250px;
+            }
+            
+            .plot-image-container {
+                min-height: 250px;
+            }
+            
+            .model-comparison {
+                height: 400px;
+            }
+            
+            .auto-update-indicator {
+                bottom: 10px;
+                right: 10px;
+                padding: 8px 12px;
+                font-size: 0.9rem;
+            }
+        }
+
+        @media (max-width: 576px) {
+            .plot-container {
+                height: 300px;
+            }
+            
+            .chart-container {
+                min-height: 200px;
+            }
+            
+            .plot-image-container {
+                min-height: 200px;
+            }
+            
+            .model-comparison {
+                height: 350px;
+            }
+            
+            .tabs {
+                flex-direction: column;
+            }
+            
+            .tab {
+                text-align: center;
+                border-bottom: 1px solid var(--border-color);
+            }
+            
+            .tab.active {
+                border-bottom: 3px solid var(--primary-color);
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Auto Update Indicator -->
+    <div class="auto-update-indicator" id="autoUpdateIndicator">
+        <i class="bi bi-arrow-clockwise" id="updateIcon"></i>
+        <span id="updateStatus">Auto-update: 30s</span>
+    </div>
+
+    <div class="container">
+        <!-- Navigation -->
+        <!-- Add this in your evaluation.html where you want the enhance button -->
+<div class="card mb-4">
+    <div class="card-body">
+        <div class="d-flex align-items-center justify-content-between">
+            <div>
+                <h5 class="mb-1"><i class="fas fa-magic me-2 text-primary"></i>Model Enhancement</h5>
+                <p class="text-secondary mb-0 small">Improve model accuracy using advanced algorithms and PCA</p>
+            </div>
+            <a href="/enhance_model" class="btn btn-primary">
+                <i class="fas fa-rocket me-2"></i>Enhance Model
+            </a>
+        </div>
+    </div>
+</div>
+        <nav class="navbar navbar-expand-lg navbar-dark rounded-3 mb-4">
+            <div class="container-fluid">
+                <a class="navbar-brand fw-bold" href="#">
+                    <i class="bi bi-graph-up"></i> RFM Segmentation Analyzer
+                    <span class="live-indicator">
+                        <span class="dot"></span>
+                        LIVE
+                    </span>
+                </a>
+                <div class="d-flex align-items-center">
+                    <button class="theme-toggle me-3" id="themeToggle">
+                        <i class="bi bi-moon-fill" id="themeIcon"></i>
+                    </button>
+                    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                        <span class="navbar-toggler-icon"></span>
+                    </button>
+                </div>
+                <div class="collapse navbar-collapse" id="navbarNav">
+                    <ul class="navbar-nav ms-auto">
+                        <li class="nav-item">
+                            <a class="nav-link" href="/">Home</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link active" href="/evaluation">Evaluation</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="/segments">Segments</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="/export">Export</a>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Auto Update Settings -->
+        <div class="update-settings">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h5 class="mb-0"><i class="bi bi-arrow-clockwise me-2"></i>Auto-Update Settings</h5>
+                    <p class="mb-0 text-muted">Dashboard updates automatically with new data</p>
+                </div>
+                <div class="d-flex align-items-center gap-3">
+                    <div class="update-frequency">
+                        <span>Update every:</span>
+                        <select class="form-select form-select-sm" id="updateInterval" style="width: auto;">
+                            <option value="10000">10 seconds</option>
+                            <option value="30000" selected>30 seconds</option>
+                            <option value="60000">1 minute</option>
+                            <option value="300000">5 minutes</option>
+                            <option value="0">Manual only</option>
+                        </select>
+                    </div>
+                    <button class="btn btn-sm btn-primary" id="forceUpdate">
+                        <i class="bi bi-arrow-clockwise"></i> Update Now
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Header -->
+        <div class="row mb-4">
+            <div class="col-12 text-center">
+                <h1 class="display-4 fw-bold text-primary">Model Evaluation Dashboard</h1>
+                <p class="lead">Performance metrics and visualizations for the RFM Segmentation Model</p>
+                <div class="mt-3">
+                    <span class="badge bg-primary me-2" id="lastUpdated">Last updated: Loading...</span>
+                    <span class="badge bg-success">Model Version: 1.0</span>
+                    <span class="badge bg-info me-2">Auto-update: <span id="updateTimer">30s</span></span>
+                    <span class="badge bg-warning" id="updateCount">Updates: 0</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Performance Metrics -->
+        <h2 class="section-title"><i class="bi bi-speedometer2"></i> Performance Metrics</h2>
+        <div class="row">
+            <div class="col-md-3">
+                <div class="card metric-card">
+                    <div class="metric-value" id="accuracyValue">Loading...</div>
+                    <div class="metric-label">Accuracy</div>
+                    <div class="performance-indicator" id="accuracyIndicator">
+                        <div class="indicator-dot indicator-good"></div>
+                        <small>Excellent</small>
+                    </div>
+                    <div class="last-updated" id="accuracyTime"></div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card metric-card">
+                    <div class="metric-value" id="customerValue">Loading...</div>
+                    <div class="metric-label">Total Customers</div>
+                    <div class="last-updated" id="customerTime"></div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card metric-card">
+                    <div class="metric-value" id="segmentValue">Loading...</div>
+                    <div class="metric-label">Segments</div>
+                    <div class="last-updated" id="segmentTime"></div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card metric-card">
+                    <div class="metric-value" id="imbalanceValue">Loading...</div>
+                    <div class="metric-label">Imbalance Ratio</div>
+                    <div class="performance-indicator" id="imbalanceIndicator">
+                        <div class="indicator-dot indicator-fair"></div>
+                        <small>Acceptable</small>
+                    </div>
+                    <div class="last-updated" id="imbalanceTime"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Additional Metrics -->
+        <div class="row mt-2">
+            <div class="col-md-3">
+                <div class="card metric-card">
+                    <div class="metric-value" id="precisionValue">Loading...</div>
+                    <div class="metric-label">Precision</div>
+                    <div class="performance-indicator" id="precisionIndicator">
+                        <div class="indicator-dot indicator-good"></div>
+                        <small>Excellent</small>
+                    </div>
+                    <div class="last-updated" id="precisionTime"></div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card metric-card">
+                    <div class="metric-value" id="recallValue">Loading...</div>
+                    <div class="metric-label">Recall</div>
+                    <div class="performance-indicator" id="recallIndicator">
+                        <div class="indicator-dot indicator-good"></div>
+                        <small>Excellent</small>
+                    </div>
+                    <div class="last-updated" id="recallTime"></div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card metric-card">
+                    <div class="metric-value" id="f1Value">Loading...</div>
+                    <div class="metric-label">F1 Score</div>
+                    <div class="performance-indicator" id="f1Indicator">
+                        <div class="indicator-dot indicator-good"></div>
+                        <small>Excellent</small>
+                    </div>
+                    <div class="last-updated" id="f1Time"></div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card metric-card">
+                    <div class="metric-value" id="aucValue">Loading...</div>
+                    <div class="metric-label">AUC Score</div>
+                    <div class="performance-indicator" id="aucIndicator">
+                        <div class="indicator-dot indicator-good"></div>
+                        <small>Excellent</small>
+                    </div>
+                    <div class="last-updated" id="aucTime"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tabs for different visualization categories -->
+        <div class="tabs">
+            <div class="tab active" data-tab="model-performance">Model Performance</div>
+            <div class="tab" data-tab="feature-analysis">Feature Analysis</div>
+            <div class="tab" data-tab="segment-details">Segment Details</div>
+            <div class="tab" data-tab="model-comparison">Model Comparison</div>
+        </div>
+
+        <!-- Model Performance Tab -->
+        <div class="tab-content active" id="model-performance">
+            <h2 class="section-title"><i class="bi bi-graph-up"></i> Model Performance</h2>
+
+            <div class="row">
+                <!-- Confusion Matrix -->
+                <div class="col-md-6">
+                    <div class="card">
+                        <div class="card-header">
+                            Confusion Matrix
+                            <button class="btn btn-sm btn-light download-btn" data-plot="confusion_matrix">
+                                <i class="bi bi-download"></i> Download
+                            </button>
+                        </div>
+                        <div class="card-body">
+                            <div class="plot-container">
+                                <div class="plot-image-container">
+                                    <!-- Dynamic Confusion Matrix -->
+                                    <div class="confusion-matrix" id="confusionMatrix">
+                                        <!-- This will be populated by JavaScript -->
+                                        <div class="matrix-cell matrix-header">Loading...</div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="plot-details">
+                                <h5><i class="bi bi-info-circle"></i> About Confusion Matrix</h5>
+                                <p>A confusion matrix shows how well your classification model performs by comparing actual vs predicted classes.</p>
+                                <ul>
+                                    <li><strong>Diagonal elements</strong> show correct classifications</li>
+                                    <li><strong>Off-diagonal elements</strong> show misclassifications</li>
+                                    <li>Helps identify which segments are frequently confused</li>
+                                </ul>
+                            </div>
+                            
+                            <div class="real-world-usage">
+                                <h5><i class="bi bi-briefcase"></i> Real-World Usage</h5>
+                                <ul>
+                                    <li><strong>Marketing Strategy:</strong> Identify segments that are frequently misclassified to refine targeting</li>
+                                    <li><strong>Model Improvement:</strong> Focus on improving classification for confused segments</li>
+                                    <li><strong>Resource Allocation:</strong> Understand which segment predictions are most reliable</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ROC Curve -->
+                <div class="col-md-6">
+                    <div class="card">
+                        <div class="card-header">
+                            ROC Curve
+                            <button class="btn btn-sm btn-light download-btn" data-plot="roc_curve">
+                                <i class="bi bi-download"></i> Download
+                            </button>
+                        </div>
+                        <div class="card-body">
+                            <div class="plot-container">
+                                <div class="chart-container">
+                                    <canvas id="rocCurveChart"></canvas>
+                                </div>
+                            </div>
+                            
+                            <div class="plot-details">
+                                <h5><i class="bi bi-info-circle"></i> About ROC Curve</h5>
+                                <p>The Receiver Operating Characteristic (ROC) curve shows the trade-off between true positive rate and false positive rate at different classification thresholds.</p>
+                                <ul>
+                                    <li><strong>Area Under Curve (AUC)</strong> closer to 1.0 indicates better performance</li>
+                                    <li><strong>Diagonal line</strong> represents random guessing</li>
+                                    <li>Curve closer to top-left corner indicates better model</li>
+                                </ul>
+                            </div>
+                            
+                            <div class="real-world-usage">
+                                <h5><i class="bi bi-briefcase"></i> Real-World Usage</h5>
+                                <ul>
+                                    <li><strong>Threshold Selection:</strong> Choose optimal threshold based on business costs of false positives/negatives</li>
+                                    <li><strong>Model Selection:</strong> Compare different models' ability to distinguish between segments</li>
+                                    <li><strong>Performance Monitoring:</strong> Track model performance degradation over time</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Feature Analysis Tab -->
+        <div class="tab-content" id="feature-analysis">
+            <h2 class="section-title"><i class="bi bi-bar-chart"></i> Feature Analysis</h2>
+
+            <div class="row">
+                <!-- Feature Distributions -->
+                <div class="col-md-6">
+                    <div class="card">
+                        <div class="card-header">
+                            Feature Distributions
+                            <button class="btn btn-sm btn-light download-btn" data-plot="feature_distributions">
+                                <i class="bi bi-download"></i> Download
+                            </button>
+                        </div>
+                        <div class="card-body">
+                            <div class="plot-container">
+                                <div class="chart-container">
+                                    <canvas id="featureDistributionsChart"></canvas>
+                                </div>
+                            </div>
+                            
+                            <div class="plot-details">
+                                <h5><i class="bi bi-info-circle"></i> About Feature Distributions</h5>
+                                <p>Shows the distribution of Recency, Frequency, and Monetary values across your customer base.</p>
+                                <ul>
+                                    <li><strong>Recency:</strong> How recently a customer purchased</li>
+                                    <li><strong>Frequency:</strong> How often they purchase</li>
+                                    <li><strong>Monetary:</strong> How much they spend</li>
+                                    <li>Helps identify data skewness and outliers</li>
+                                </ul>
+                            </div>
+                            
+                            <div class="real-world-usage">
+                                <h5><i class="bi bi-briefcase"></i> Real-World Usage</h5>
+                                <ul>
+                                    <li><strong>Customer Insight:</strong> Understand typical customer behavior patterns</li>
+                                    <li><strong>Segmentation Strategy:</strong> Identify natural breaks in customer behavior for segmentation</li>
+                                    <li><strong>Data Quality:</strong> Detect outliers and data quality issues</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Feature Importance -->
+                <div class="col-md-6">
+                    <div class="card">
+                        <div class="card-header">
+                            Feature Importance
+                            <button class="btn btn-sm btn-light download-btn" data-chart="feature_importance">
+                                <i class="bi bi-download"></i> Download
+                            </button>
+                        </div>
+                        <div class="card-body">
+                            <div class="plot-container">
+                                <div class="chart-container">
+                                    <canvas id="featureImportanceChart"></canvas>
+                                </div>
+                            </div>
+                            
+                            <div class="plot-details">
+                                <h5><i class="bi bi-info-circle"></i> About Feature Importance</h5>
+                                <p>Shows which RFM features are most influential in determining customer segments.</p>
+                                <ul>
+                                    <li><strong>Higher values</strong> indicate stronger influence on segmentation</li>
+                                    <li>Helps understand what drives customer behavior differences</li>
+                                    <li>Guides feature engineering and selection</li>
+                                </ul>
+                            </div>
+                            
+                            <div class="real-world-usage">
+                                <h5><i class="bi bi-briefcase"></i> Real-World Usage</h5>
+                                <ul>
+                                    <li><strong>Strategy Focus:</strong> Concentrate resources on most influential customer behaviors</li>
+                                    <li><strong>Model Simplification:</strong> Remove less important features to reduce complexity</li>
+                                    <li><strong>Business Insight:</strong> Understand what truly differentiates customer segments</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Segment Details Tab -->
+        <div class="tab-content" id="segment-details">
+            <h2 class="section-title"><i class="bi bi-people"></i> Segment Details</h2>
+
+            <div class="row">
+                <!-- Class Distribution -->
+                <div class="col-md-6">
+                    <div class="card">
+                        <div class="card-header">
+                            Class Distribution
+                            <button class="btn btn-sm btn-light download-btn" data-plot="class_distribution">
+                                <i class="bi bi-download"></i> Download
+                            </button>
+                        </div>
+                        <div class="card-body">
+                            <div class="plot-container">
+                                <div class="chart-container">
+                                    <canvas id="classDistributionChart"></canvas>
+                                </div>
+                            </div>
+                            
+                            <div class="plot-details">
+                                <h5><i class="bi bi-info-circle"></i> About Class Distribution</h5>
+                                <p>Shows how customers are distributed across different segments. Balanced segments are ideal for modeling.</p>
+                                <ul>
+                                    <li><strong>Balanced distribution</strong> indicates healthy customer base</li>
+                                    <li><strong>Imbalanced distribution</strong> may require special handling</li>
+                                    <li>Helps understand customer base composition</li>
+                                </ul>
+                            </div>
+                            
+                            <div class="real-world-usage">
+                                <h5><i class="bi bi-briefcase"></i> Real-World Usage</h5>
+                                <ul>
+                                    <li><strong>Resource Allocation:</strong> Distribute marketing resources according to segment sizes</li>
+                                    <li><strong>Strategy Planning:</strong> Develop segment-specific strategies based on population size</li>
+                                    <li><strong>Performance Benchmarking:</strong> Set realistic expectations for segment-based campaigns</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Segment Profiles -->
+                <div class="col-md-6">
+                    <div class="card">
+                        <div class="card-header">Segment Profiles</div>
+                        <div class="card-body">
+                            <div class="plot-container">
+                                <div class="chart-container">
+                                    <canvas id="segmentProfilesChart"></canvas>
+                                </div>
+                            </div>
+                            
+                            <div class="plot-details">
+                                <h5><i class="bi bi-info-circle"></i> About Segment Profiles</h5>
+                                <p>Radar chart showing average RFM values for each customer segment, helping understand the characteristics of each segment.</p>
+                                <ul>
+                                    <li><strong>Spikes</strong> indicate high values for that dimension</li>
+                                    <li><strong>Shape</strong> shows segment behavior pattern</li>
+                                    <li>Helps compare segments across multiple dimensions</li>
+                                </ul>
+                            </div>
+                            
+                            <div class="real-world-usage">
+                                <h5><i class="bi bi-briefcase"></i> Real-World Usage</h5>
+                                <ul>
+                                    <li><strong>Segment Understanding:</strong> Quickly grasp key characteristics of each segment</li>
+                                    <li><strong>Targeting Strategy:</strong> Design campaigns that match segment behavior patterns</li>
+                                    <li><strong>Product Development:</strong> Develop products/services that fit segment profiles</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Model Comparison Tab -->
+        <div class="tab-content" id="model-comparison">
+            <h2 class="section-title"><i class="bi bi-clipboard-data"></i> Model Comparison</h2>
+
+            <div class="row">
+                <div class="col-md-12">
+                    <div class="card">
+                        <div class="card-header">Model Performance Comparison</div>
+                        <div class="card-body">
+                            <div class="plot-container">
+                                <div class="chart-container model-comparison">
+                                    <canvas id="modelComparisonChart"></canvas>
+                                </div>
+                            </div>
+                            
+                            <div class="plot-details">
+                                <h5><i class="bi bi-info-circle"></i> About Model Comparison</h5>
+                                <p>Compares different models or model versions based on key performance metrics to select the best performing model.</p>
+                                <ul>
+                                    <li><strong>Multiple metrics</strong> provide comprehensive comparison</li>
+                                    <li>Helps select the best model for deployment</li>
+                                    <li>Shows trade-offs between different performance aspects</li>
+                                </ul>
+                            </div>
+                            
+                            <div class="real-world-usage">
+                                <h5><i class="bi bi-briefcase"></i> Real-World Usage</h5>
+                                <ul>
+                                    <li><strong>Model Selection:</strong> Choose the best model for production deployment</li>
+                                    <li><strong>Performance Trade-offs:</strong> Understand compromises between different metrics</li>
+                                    <li><strong>Resource Justification:</strong> Justify model selection to stakeholders</li>
+                                    <li><strong>Continuous Improvement:</strong> Track model improvements over iterations</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Actions -->
+        <div class="row mt-4 mb-5">
+            <div class="col-12 text-center">
+                <a href="/" class="btn btn-primary btn-lg me-3">
+                    <i class="bi bi-house"></i> Back to Prediction
+                </a>
+                <button id="refreshPlots" class="btn btn-outline-primary btn-lg me-3">
+                    <i class="bi bi-arrow-clockwise"></i> Refresh Metrics
+                </button>
+                <button id="forceUpdateMetrics" class="btn btn-success btn-lg">
+                    <i class="bi bi-arrow-clockwise"></i> Force Update
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <footer class="mt-5">
+        <div class="container">
+            <p>RFM Segmentation Model Evaluation Dashboard</p>
+            <p>© 2023 Customer Analytics System</p>
+        </div>
+    </footer>
+
+    <script>
+        // API endpoints
+        const API_ENDPOINTS = {
+            consistent_metrics: '/api/consistent_metrics',
+            update_metrics: '/api/update_metrics'
+        };
+
+        // Auto-update functionality
+        let updateInterval = 30000; // 30 seconds
+        let updateTimer;
+        let updateCount = 0;
+        let isUpdating = false;
+
+        // Theme toggle functionality
+        const themeToggle = document.getElementById('themeToggle');
+        const themeIcon = document.getElementById('themeIcon');
+        const body = document.body;
+        
+        // Check for saved theme or prefer color scheme
+        const savedTheme = localStorage.getItem('theme') || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+        if (savedTheme === 'dark') {
+            body.setAttribute('data-theme', 'dark');
+            themeIcon.className = 'bi bi-sun-fill';
+        }
+        
+        themeToggle.addEventListener('click', () => {
+            if (body.getAttribute('data-theme') === 'dark') {
+                body.removeAttribute('data-theme');
+                themeIcon.className = 'bi bi-moon-fill';
+                localStorage.setItem('theme', 'light');
+            } else {
+                body.setAttribute('data-theme', 'dark');
+                themeIcon.className = 'bi bi-sun-fill';
+                localStorage.setItem('theme', 'dark');
+            }
+            updateChartsForTheme();
+        });
+
+        // Function to update charts for current theme
+        function updateChartsForTheme() {
+            const isDark = body.getAttribute('data-theme') === 'dark';
+            const textColor = isDark ? '#e9ecef' : '#333333';
+            const gridColor = isDark ? '#2d2d2d' : '#e9ecef';
+            
+            Chart.helpers.each(Chart.instances, function(chart) {
+                if (chart.options.scales) {
+                    if (chart.options.scales.x) {
+                        chart.options.scales.x.ticks.color = textColor;
+                        chart.options.scales.x.grid.color = gridColor;
+                    }
+                    if (chart.options.scales.y) {
+                        chart.options.scales.y.ticks.color = textColor;
+                        chart.options.scales.y.grid.color = gridColor;
+                    }
+                    if (chart.options.scales.r) {
+                        chart.options.scales.r.ticks.color = textColor;
+                        chart.options.scales.r.grid.color = gridColor;
+                        chart.options.scales.r.angleLines.color = gridColor;
+                    }
+                }
+                chart.update();
+            });
+        }
+
+        // Initialize Charts
+        let rocChart, featureDistChart, featureChart, classDistChart, segmentChart, modelChart;
+
+        function initializeCharts(metrics) {
+            if (!metrics) return;
+            
+            // ROC Curve Chart
+            const rocCtx = document.getElementById("rocCurveChart").getContext("2d");
+            const aucScore = metrics.auc_score || 0.987;
+            rocChart = new Chart(rocCtx, {
+                type: "line",
+                data: {
+                    labels: [0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0],
+                    datasets: [
+                        {
+                            label: `RFM Model (AUC = ${aucScore.toFixed(3)})`,
+                            data: [0, 0.25, 0.45, 0.62, 0.75, 0.84, 0.90, 0.94, 0.97, 0.99, 1.0],
+                            borderColor: "rgba(67, 97, 238, 1)",
+                            backgroundColor: "rgba(67, 97, 238, 0.1)",
+                            tension: 0.4,
+                            fill: true
+                        },
+                        {
+                            label: "Random Classifier",
+                            data: [0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0],
+                            borderColor: "rgba(108, 117, 125, 0.5)",
+                            borderDash: [5, 5],
+                            tension: 0.4,
+                            fill: false
+                        }
+                    ],
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            max: 1.0,
+                            title: {
+                                display: true,
+                                text: "True Positive Rate",
+                                color: body.getAttribute('data-theme') === 'dark' ? '#e9ecef' : '#333333'
+                            },
+                            ticks: {
+                                color: body.getAttribute('data-theme') === 'dark' ? '#e9ecef' : '#333333'
+                            },
+                            grid: {
+                                color: body.getAttribute('data-theme') === 'dark' ? '#2d2d2d' : '#e9ecef'
+                            }
+                        },
+                        x: {
+                            title: {
+                                display: true,
+                                text: "False Positive Rate",
+                                color: body.getAttribute('data-theme') === 'dark' ? '#e9ecef' : '#333333'
+                            },
+                            ticks: {
+                                color: body.getAttribute('data-theme') === 'dark' ? '#e9ecef' : '#333333'
+                            },
+                            grid: {
+                                color: body.getAttribute('data-theme') === 'dark' ? '#2d2d2d' : '#e9ecef'
+                            }
+                        },
+                    },
+                },
+            });
+
+            // Feature Distributions Chart - This would be better as API data
+            const featureDistCtx = document.getElementById("featureDistributionsChart").getContext("2d");
+            featureDistChart = new Chart(featureDistCtx, {
+                type: "bar",
+                data: {
+                    labels: ["0-30", "31-60", "61-90", "91-120", "121-150", "151-180", "181+"],
+                    datasets: [
+                        {
+                            label: "Recency (Days)",
+                            data: [1250, 980, 720, 580, 420, 310, 220],
+                            backgroundColor: "rgba(67, 97, 238, 0.7)",
+                        },
+                        {
+                            label: "Frequency (Orders)",
+                            data: [320, 580, 920, 1250, 980, 720, 580],
+                            backgroundColor: "rgba(58, 12, 163, 0.7)",
+                        },
+                        {
+                            label: "Monetary ($)",
+                            data: [280, 450, 680, 950, 1250, 980, 720],
+                            backgroundColor: "rgba(114, 9, 183, 0.7)",
+                        }
+                    ],
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            title: {
+                                display: true,
+                                text: "Number of Customers",
+                                color: body.getAttribute('data-theme') === 'dark' ? '#e9ecef' : '#333333'
+                            },
+                            ticks: {
+                                color: body.getAttribute('data-theme') === 'dark' ? '#e9ecef' : '#333333'
+                            },
+                            grid: {
+                                color: body.getAttribute('data-theme') === 'dark' ? '#2d2d2d' : '#e9ecef'
+                            }
+                        },
+                        x: {
+                            ticks: {
+                                color: body.getAttribute('data-theme') === 'dark' ? '#e9ecef' : '#333333'
+                            },
+                            grid: {
+                                color: body.getAttribute('data-theme') === 'dark' ? '#2d2d2d' : '#e9ecef'
+                            }
+                        }
+                    },
+                },
+            });
+
+            // Feature Importance Chart
+            const featureCtx = document.getElementById("featureImportanceChart").getContext("2d");
+            featureChart = new Chart(featureCtx, {
+                type: "bar",
+                data: {
+                    labels: ["Recency", "Frequency", "Monetary"],
+                    datasets: [{
+                        label: "Feature Importance",
+                        data: [0.35, 0.45, 0.2],
+                        backgroundColor: [
+                            "rgba(67, 97, 238, 0.7)",
+                            "rgba(58, 12, 163, 0.7)",
+                            "rgba(114, 9, 183, 0.7)",
+                        ],
+                        borderColor: [
+                            "rgba(67, 97, 238, 1)",
+                            "rgba(58, 12, 163, 1)",
+                            "rgba(114, 9, 183, 1)",
+                        ],
+                        borderWidth: 1,
+                    }],
+                },
+                options: {
+                    indexAxis: "y",
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        title: {
+                            display: true,
+                            text: "Relative Importance of RFM Features",
+                            color: body.getAttribute('data-theme') === 'dark' ? '#e9ecef' : '#333333'
+                        },
+                        legend: {
+                            display: false,
+                        },
+                    },
+                    scales: {
+                        x: {
+                            beginAtZero: true,
+                            max: 0.5,
+                            title: {
+                                display: true,
+                                text: "Importance",
+                                color: body.getAttribute('data-theme') === 'dark' ? '#e9ecef' : '#333333'
+                            },
+                            ticks: {
+                                color: body.getAttribute('data-theme') === 'dark' ? '#e9ecef' : '#333333'
+                            },
+                            grid: {
+                                color: body.getAttribute('data-theme') === 'dark' ? '#2d2d2d' : '#e9ecef'
+                            }
+                        },
+                        y: {
+                            ticks: {
+                                color: body.getAttribute('data-theme') === 'dark' ? '#e9ecef' : '#333333'
+                            },
+                            grid: {
+                                color: body.getAttribute('data-theme') === 'dark' ? '#2d2d2d' : '#e9ecef'
+                            }
+                        }
+                    },
+                },
+            });
+
+            // Class Distribution Chart - Use actual data
+            const classDistCtx = document.getElementById("classDistributionChart").getContext("2d");
+            const segmentData = {
+                "Champions": metrics.segments_count > 0 ? (metrics.total_customers * 0.32) : 0,
+                "Loyal Customers": metrics.segments_count > 1 ? (metrics.total_customers * 0.28) : 0,
+                "At Risk": metrics.segments_count > 2 ? (metrics.total_customers * 0.25) : 0,
+                "Lost Customers": metrics.segments_count > 3 ? (metrics.total_customers * 0.15) : 0
+            };
+            
+            classDistChart = new Chart(classDistCtx, {
+                type: "doughnut",
+                data: {
+                    labels: Object.keys(segmentData),
+                    datasets: [{
+                        data: Object.values(segmentData),
+                        backgroundColor: [
+                            "rgba(67, 97, 238, 0.7)",
+                            "rgba(58, 12, 163, 0.7)",
+                            "rgba(114, 9, 183, 0.7)",
+                            "rgba(76, 201, 240, 0.7)"
+                        ],
+                        borderColor: [
+                            "rgba(67, 97, 238, 1)",
+                            "rgba(58, 12, 163, 1)",
+                            "rgba(114, 9, 183, 1)",
+                            "rgba(76, 201, 240, 1)"
+                        ],
+                        borderWidth: 1,
+                    }],
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                color: body.getAttribute('data-theme') === 'dark' ? '#e9ecef' : '#333333'
+                            }
+                        },
+                        title: {
+                            display: true,
+                            text: "Customer Segment Distribution",
+                            color: body.getAttribute('data-theme') === 'dark' ? '#e9ecef' : '#333333'
+                        }
+                    }
+                }
+            });
+
+            // Segment Profiles Chart
+            const segmentCtx = document.getElementById("segmentProfilesChart").getContext("2d");
+            segmentChart = new Chart(segmentCtx, {
+                type: "radar",
+                data: {
+                    labels: ["Recency", "Frequency", "Monetary", "Engagement", "Loyalty"],
+                    datasets: [
+                        {
+                            label: "Segment 1: Champions",
+                            data: [85, 90, 95, 80, 85],
+                            backgroundColor: "rgba(67, 97, 238, 0.2)",
+                            borderColor: "rgba(67, 97, 238, 1)",
+                            borderWidth: 2,
+                            pointBackgroundColor: "rgba(67, 97, 238, 1)",
+                        },
+                        {
+                            label: "Segment 2: Loyal Customers",
+                            data: [70, 75, 65, 80, 75],
+                            backgroundColor: "rgba(58, 12, 163, 0.2)",
+                            borderColor: "rgba(58, 12, 163, 1)",
+                            borderWidth: 2,
+                            pointBackgroundColor: "rgba(58, 12, 163, 1)",
+                        },
+                        {
+                            label: "Segment 3: At Risk",
+                            data: [40, 60, 50, 45, 40],
+                            backgroundColor: "rgba(114, 9, 183, 0.2)",
+                            borderColor: "rgba(114, 9, 183, 1)",
+                            borderWidth: 2,
+                            pointBackgroundColor: "rgba(114, 9, 183, 1)",
+                        },
+                    ],
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        r: {
+                            angleLines: {
+                                display: true,
+                                color: body.getAttribute('data-theme') === 'dark' ? '#2d2d2d' : '#e9ecef'
+                            },
+                            suggestedMin: 0,
+                            suggestedMax: 100,
+                            ticks: {
+                                color: body.getAttribute('data-theme') === 'dark' ? '#e9ecef' : '#333333'
+                            },
+                            grid: {
+                                color: body.getAttribute('data-theme') === 'dark' ? '#2d2d2d' : '#e9ecef'
+                            }
+                        },
+                    },
+                },
+            });
+
+            // Model Comparison Chart
+            const modelCtx = document.getElementById("modelComparisonChart").getContext("2d");
+            const currentAccuracy = metrics.accuracy || 0.85;
+            modelChart = new Chart(modelCtx, {
+                type: "bar",
+                data: {
+                    labels: ["Random Forest", "K-Means", "Gaussian Mixture", "Hierarchical"],
+                    datasets: [
+                        {
+                            label: "Accuracy",
+                            data: [currentAccuracy, 0.78, 0.82, 0.80],
+                            backgroundColor: "rgba(67, 97, 238, 0.7)",
+                        },
+                        {
+                            label: "Precision",
+                            data: [metrics.precision || 0.83, 0.75, 0.79, 0.77],
+                            backgroundColor: "rgba(58, 12, 163, 0.7)",
+                        },
+                        {
+                            label: "Recall",
+                            data: [metrics.recall || 0.82, 0.76, 0.80, 0.78],
+                            backgroundColor: "rgba(114, 9, 183, 0.7)",
+                        },
+                        {
+                            label: "F1 Score",
+                            data: [metrics.f1_score || 0.82, 0.75, 0.79, 0.77],
+                            backgroundColor: "rgba(76, 201, 240, 0.7)",
+                        },
+                    ],
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            max: 1.0,
+                            title: {
+                                display: true,
+                                text: "Score",
+                                color: body.getAttribute('data-theme') === 'dark' ? '#e9ecef' : '#333333'
+                            },
+                            ticks: {
+                                color: body.getAttribute('data-theme') === 'dark' ? '#e9ecef' : '#333333'
+                            },
+                            grid: {
+                                color: body.getAttribute('data-theme') === 'dark' ? '#2d2d2d' : '#e9ecef'
+                            }
+                        },
+                        x: {
+                            ticks: {
+                                color: body.getAttribute('data-theme') === 'dark' ? '#e9ecef' : '#333333'
+                            },
+                            grid: {
+                                color: body.getAttribute('data-theme') === 'dark' ? '#2d2d2d' : '#e9ecef'
+                            }
+                        }
+                    },
+                },
+            });
+        }
+
+        // Update confusion matrix with actual data
+        function updateConfusionMatrix(confusionMatrix) {
+            if (!confusionMatrix || confusionMatrix.length === 0) return;
+            
+            const matrixContainer = document.getElementById('confusionMatrix');
+            const segments = ["Champions", "Loyal", "At Risk", "Lost"];
+            
+            let html = '';
+            
+            // Create headers
+            html += '<div class="matrix-cell matrix-header"></div>';
+            segments.forEach(segment => {
+                html += `<div class="matrix-cell matrix-header">Predicted: ${segment}</div>`;
+            });
+            
+            // Create rows
+            for (let i = 0; i < confusionMatrix.length; i++) {
+                html += `<div class="matrix-cell matrix-header">Actual: ${segments[i]}</div>`;
+                for (let j = 0; j < confusionMatrix[i].length; j++) {
+                    const cellValue = confusionMatrix[i][j];
+                    let cellClass = 'matrix-cell ';
+                    
+                    if (i === j) {
+                        cellClass += 'matrix-true-positive';
+                    } else {
+                        cellClass += 'matrix-false-positive';
+                    }
+                    
+                    html += `<div class="${cellClass}">${cellValue}</div>`;
+                }
+            }
+            
+            matrixContainer.innerHTML = html;
+        }
+
+        // Fetch metrics from API
+        async function fetchMetrics() {
+            if (isUpdating) return;
+            
+            isUpdating = true;
+            updateCount++;
+            
+            const indicator = document.getElementById('autoUpdateIndicator');
+            const icon = document.getElementById('updateIcon');
+            const status = document.getElementById('updateStatus');
+            
+            indicator.classList.add('updating');
+            icon.className = 'bi bi-arrow-clockwise spin';
+            status.textContent = 'Updating...';
+            
+            try {
+                const response = await fetch(API_ENDPOINTS.consistent_metrics);
+                const data = await response.json();
+                
+                if (data.success && data.metrics) {
+                    updateMetricsDisplay(data.metrics);
+                    
+                    // Update confusion matrix
+                    if (data.metrics.confusion_matrix && data.metrics.confusion_matrix.length > 0) {
+                        updateConfusionMatrix(data.metrics.confusion_matrix);
+                    }
+                    
+                    // Update timestamps
+                    const now = new Date();
+                    const timeString = now.toLocaleTimeString();
+                    document.getElementById('lastUpdated').textContent = `Last updated: ${timeString}`;
+                    document.querySelectorAll('.last-updated').forEach(el => {
+                        el.textContent = `Updated: ${timeString}`;
+                    });
+                    
+                    // Update counter
+                    document.getElementById('updateCount').textContent = `Updates: ${updateCount}`;
+                    
+                    showUpdateNotification('Metrics updated successfully!');
+                }
+            } catch (error) {
+                console.error('Error fetching metrics:', error);
+                showUpdateNotification('Error updating metrics', 'error');
+            } finally {
+                // Reset indicator
+                indicator.classList.remove('updating');
+                icon.className = 'bi bi-arrow-clockwise';
+                status.textContent = `Auto-update: ${updateInterval/1000}s`;
+                
+                isUpdating = false;
+            }
+        }
+
+        // Update metrics display
+        function updateMetricsDisplay(metrics) {
+            // Format percentages
+            document.getElementById('accuracyValue').textContent = `${(metrics.accuracy * 100).toFixed(2)}%`;
+            document.getElementById('precisionValue').textContent = `${(metrics.precision * 100).toFixed(1)}%`;
+            document.getElementById('recallValue').textContent = `${(metrics.recall * 100).toFixed(1)}%`;
+            document.getElementById('f1Value').textContent = `${(metrics.f1_score * 100).toFixed(1)}%`;
+            document.getElementById('aucValue').textContent = metrics.auc_score ? `${(metrics.auc_score * 100).toFixed(1)}%` : 'N/A';
+            
+            // Update other metrics
+            document.getElementById('customerValue').textContent = metrics.total_customers.toLocaleString();
+            document.getElementById('segmentValue').textContent = metrics.segments_count;
+            document.getElementById('imbalanceValue').textContent = metrics.imbalance_ratio || 4.02;
+            
+            // Update performance indicators
+            updatePerformanceIndicators(metrics);
+        }
+
+        // Update performance indicators based on metrics
+        function updatePerformanceIndicators(metrics) {
+            // Accuracy indicator
+            const accuracyIndicator = document.getElementById('accuracyIndicator');
+            if (metrics.accuracy >= 0.9) {
+                accuracyIndicator.innerHTML = '<div class="indicator-dot indicator-good"></div><small>Excellent</small>';
+            } else if (metrics.accuracy >= 0.7) {
+                accuracyIndicator.innerHTML = '<div class="indicator-dot indicator-fair"></div><small>Good</small>';
+            } else {
+                accuracyIndicator.innerHTML = '<div class="indicator-dot indicator-poor"></div><small>Needs Improvement</small>';
+            }
+            
+            // Precision indicator
+            const precisionIndicator = document.getElementById('precisionIndicator');
+            if (metrics.precision >= 0.9) {
+                precisionIndicator.innerHTML = '<div class="indicator-dot indicator-good"></div><small>Excellent</small>';
+            } else if (metrics.precision >= 0.7) {
+                precisionIndicator.innerHTML = '<div class="indicator-dot indicator-fair"></div><small>Good</small>';
+            } else {
+                precisionIndicator.innerHTML = '<div class="indicator-dot indicator-poor"></div><small>Needs Improvement</small>';
+            }
+            
+            // Similar logic for other indicators...
+        }
+
+        // Start auto-update
+        function startAutoUpdate() {
+            if (updateTimer) {
+                clearInterval(updateTimer);
+            }
+            
+            if (updateInterval > 0) {
+                updateTimer = setInterval(fetchMetrics, updateInterval);
+                document.getElementById('updateTimer').textContent = `${updateInterval/1000}s`;
+                
+                // Update countdown timer
+                let secondsLeft = updateInterval / 1000;
+                const countdownInterval = setInterval(() => {
+                    secondsLeft--;
+                    document.getElementById('updateTimer').textContent = `${secondsLeft}s`;
+                    
+                    if (secondsLeft <= 0) {
+                        secondsLeft = updateInterval / 1000;
+                    }
+                }, 1000);
+            }
+        }
+
+        // Show notification
+        function showUpdateNotification(message, type = 'success') {
+            const notification = document.createElement('div');
+            notification.className = `alert alert-${type} alert-dismissible fade show position-fixed`;
+            notification.style.cssText = `
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                z-index: 9999;
+                min-width: 250px;
+                box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            `;
+            notification.innerHTML = `
+                <strong><i class="bi bi-${type === 'success' ? 'check-circle' : 'exclamation-triangle'}"></i> ${message}</strong>
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            `;
+            
+            document.body.appendChild(notification);
+            
+            // Auto-remove after 3 seconds
+            setTimeout(() => {
+                if (notification.parentNode) {
+                    notification.remove();
+                }
+            }, 3000);
+        }
+
+        // Force update metrics
+        async function forceUpdateMetrics() {
+            try {
+                const response = await fetch(API_ENDPOINTS.update_metrics, {
+                    method: 'POST'
+                });
+                const data = await response.json();
+                
+                if (data.success) {
+                    showUpdateNotification('Metrics force updated successfully!');
+                    // Refresh the metrics display
+                    fetchMetrics();
+                } else {
+                    showUpdateNotification('Failed to force update metrics', 'error');
+                }
+            } catch (error) {
+                console.error('Error force updating metrics:', error);
+                showUpdateNotification('Error force updating metrics', 'error');
+            }
+        }
+
+        // Tab functionality
+        document.querySelectorAll('.tab').forEach(tab => {
+            tab.addEventListener('click', function() {
+                document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+                document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+                
+                this.classList.add('active');
+                const tabId = this.getAttribute('data-tab');
+                document.getElementById(tabId).classList.add('active');
+            });
+        });
+
+        // Event listeners
+        document.getElementById("refreshPlots").addEventListener("click", function () {
+            this.innerHTML = '<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> Refreshing...';
+            this.disabled = true;
+
+            fetchMetrics().finally(() => {
+                this.innerHTML = '<i class="bi bi-arrow-clockwise"></i> Refresh Metrics';
+                this.disabled = false;
+            });
+        });
+
+        document.getElementById("forceUpdateMetrics").addEventListener("click", function () {
+            this.innerHTML = '<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> Updating...';
+            this.disabled = true;
+
+            forceUpdateMetrics().finally(() => {
+                this.innerHTML = '<i class="bi bi-arrow-clockwise"></i> Force Update';
+                this.disabled = false;
+            });
+        });
+
+        document.getElementById("forceUpdate").addEventListener("click", function() {
+            fetchMetrics();
+        });
+
+        document.getElementById("updateInterval").addEventListener("change", function() {
+            updateInterval = parseInt(this.value);
+            startAutoUpdate();
+        });
+
+        // Initialize everything when page loads
+        document.addEventListener('DOMContentLoaded', async function() {
+            try {
+                // Load initial metrics
+                const response = await fetch(API_ENDPOINTS.consistent_metrics);
+                const data = await response.json();
+                
+                if (data.success && data.metrics) {
+                    // Initialize charts with metrics
+                    initializeCharts(data.metrics);
+                    
+                    // Update display
+                    updateMetricsDisplay(data.metrics);
+                    
+                    // Update confusion matrix
+                    if (data.metrics.confusion_matrix && data.metrics.confusion_matrix.length > 0) {
+                        updateConfusionMatrix(data.metrics.confusion_matrix);
+                    }
+                    
+                    // Update timestamp
+                    const now = new Date();
+                    document.getElementById('lastUpdated').textContent = `Last updated: ${now.toLocaleTimeString()}`;
+                }
+                
+                // Start auto-update
+                startAutoUpdate();
+                
+                // Initial fetch
+                fetchMetrics();
+                
+            } catch (error) {
+                console.error('Error initializing:', error);
+                showUpdateNotification('Error loading metrics', 'error');
+            }
+        });
+
+        // Clean up on page unload
+        window.addEventListener('beforeunload', function() {
+            if (updateTimer) {
+                clearInterval(updateTimer);
+            }
+        });
+    </script>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

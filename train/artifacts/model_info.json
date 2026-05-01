@@ -1,0 +1,10 @@
+{
+  "best_accuracy": 0.965,
+  "optimal_clusters": 6,
+  "cluster_metrics": {
+    "silhouette_score": 0.2975107344136091,
+    "calinski_harabasz_score": 443.90656381370457,
+    "davies_bouldin_score": 1.06055160490266
+  },
+  "timestamp": "2025-09-01T18:04:48.564277"
+}

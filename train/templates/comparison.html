@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Model Comparison Dashboard</title>
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
+    <script src="https://cdn.plot.ly/plotly-latest.min.js"></script>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+        background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+        min-height: 100vh;
+        padding: 20px;
+        transition: background 0.3s ease;
+      }
+
+      body.dark-mode {
+        background: linear-gradient(135deg, #232526 0%, #414345 100%);
+        color: #f5f7fa;
+      }
+
+      .dashboard-container {
+        max-width: 1200px;
+        margin: 0 auto;
+        background: white;
+        border-radius: 15px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        overflow: hidden;
+        transition: all 0.3s ease;
+      }
+
+      body.dark-mode .dashboard-container {
+        background: #2c3e50;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+      }
+
+      .dashboard-header {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        text-align: center;
+        padding: 2rem;
+        position: relative;
+      }
+
+      body.dark-mode .dashboard-header {
+        background: linear-gradient(135deg, #4a00e0 0%, #8e2de2 100%);
+      }
+
+      .dashboard-header h1 {
+        font-size: 2.5rem;
+        margin-bottom: 0.5rem;
+        font-weight: 700;
+      }
+
+      .dashboard-header p {
+        font-size: 1.1rem;
+        opacity: 0.9;
+      }
+
+      .theme-toggle {
+        position: absolute;
+        top: 20px;
+        right: 20px;
+        background: rgba(255, 255, 255, 0.2);
+        border: none;
+        border-radius: 50%;
+        width: 50px;
+        height: 50px;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: all 0.3s ease;
+      }
+
+      .theme-toggle:hover {
+        background: rgba(255, 255, 255, 0.3);
+        transform: scale(1.1);
+      }
+
+      .theme-toggle i {
+        font-size: 1.5rem;
+        color: white;
+      }
+
+      .plots-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: 20px;
+        padding: 2rem;
+      }
+
+      .plot-card {
+        background: white;
+        border-radius: 10px;
+        padding: 1.5rem;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+      }
+
+      body.dark-mode .plot-card {
+        background: #34495e;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+      }
+
+      .plot-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+      }
+
+      .plot-card h3 {
+        color: #2c3e50;
+        margin-bottom: 0.5rem;
+        font-size: 1.3rem;
+      }
+
+      body.dark-mode .plot-card h3 {
+        color: #ecf0f1;
+      }
+
+      .plot-card p {
+        color: #7f8c8d;
+        margin-bottom: 1rem;
+        font-size: 0.9rem;
+      }
+
+      body.dark-mode .plot-card p {
+        color: #bdc3c7;
+      }
+
+      .plot-container {
+        width: 100%;
+        height: 250px;
+        background: #f8f9fa;
+        border-radius: 8px;
+        margin-bottom: 1rem;
+      }
+
+      body.dark-mode .plot-container {
+        background: #2c3e50;
+      }
+
+      .model-info {
+        padding: 2rem;
+        background: #f8f9fa;
+      }
+
+      body.dark-mode .model-info {
+        background: #2c3e50;
+      }
+
+      .model-info h2 {
+        text-align: center;
+        color: #2c3e50;
+        margin-bottom: 2rem;
+        font-size: 1.8rem;
+      }
+
+      body.dark-mode .model-info h2 {
+        color: #ecf0f1;
+      }
+
+      .info-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 20px;
+      }
+
+      .info-card {
+        background: white;
+        padding: 1.5rem;
+        border-radius: 10px;
+        text-align: center;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.06);
+      }
+
+      body.dark-mode .info-card {
+        background: #34495e;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+      }
+
+      .info-card h4 {
+        color: #2c3e50;
+        margin-bottom: 1rem;
+        font-size: 1.1rem;
+      }
+
+      body.dark-mode .info-card h4 {
+        color: #ecf0f1;
+      }
+
+      .info-card p {
+        color: #27ae60;
+        font-size: 1.3rem;
+        font-weight: 600;
+      }
+
+      .dashboard-footer {
+        background: #34495e;
+        color: white;
+        text-align: center;
+        padding: 1rem;
+        font-size: 0.9rem;
+      }
+
+      body.dark-mode .dashboard-footer {
+        background: #1a2530;
+      }
+
+      /* Loading animation */
+      @keyframes pulse {
+        0% {
+          opacity: 1;
+        }
+        50% {
+          opacity: 0.5;
+        }
+        100% {
+          opacity: 1;
+        }
+      }
+
+      .loading {
+        animation: pulse 1.5s ease-in-out infinite;
+        color: #95a5a6 !important;
+      }
+
+      /* Responsive design */
+      @media (max-width: 768px) {
+        .plots-grid {
+          grid-template-columns: 1fr;
+          padding: 1rem;
+        }
+
+        .info-grid {
+          grid-template-columns: 1fr;
+        }
+
+        .dashboard-header h1 {
+          font-size: 2rem;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="dashboard-container">
+      <div class="dashboard-header">
+        <h1>Model Comparison Dashboard</h1>
+        <p>Analyzing performance metrics across different ML models</p>
+        <button class="theme-toggle" id="themeToggle">
+          <i class="fas fa-moon"></i>
+        </button>
+      </div>
+
+      <div class="plots-grid">
+        <div class="plot-card">
+          <h3>Accuracy Comparison</h3>
+          <p>Classification accuracy across different models</p>
+          <div id="accuracyPlot" class="plot-container"></div>
+        </div>
+
+        <div class="plot-card">
+          <h3>ROC Curves</h3>
+          <p>Receiver Operating Characteristic curves</p>
+          <div id="rocPlot" class="plot-container"></div>
+        </div>
+
+        <div class="plot-card">
+          <h3>Training Time</h3>
+          <p>Time taken to train each model (seconds)</p>
+          <div id="timePlot" class="plot-container"></div>
+        </div>
+      </div>
+
+      <div class="model-info">
+        <h2>Performance Metrics</h2>
+        <div class="info-grid">
+          <div class="info-card">
+            <h4>Best Accuracy</h4>
+            <p>92.7%</p>
+          </div>
+          <div class="info-card">
+            <h4>Best ROC AUC</h4>
+            <p>0.974</p>
+          </div>
+          <div class="info-card">
+            <h4>Fastest Training</h4>
+            <p>23s</p>
+          </div>
+          <div class="info-card">
+            <h4>Best Model</h4>
+            <p>Gradient Boosting</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="dashboard-footer">
+        <p>Model Comparison Dashboard © 2023 | Machine Learning Team</p>
+      </div>
+    </div>
+
+    <script>
+      // Theme toggle functionality
+      const themeToggle = document.getElementById("themeToggle");
+      const body = document.body;
+
+      // Check for saved theme preference
+      if (localStorage.getItem("theme") === "dark") {
+        body.classList.add("dark-mode");
+        themeToggle.innerHTML = '<i class="fas fa-sun"></i>';
+      }
+
+      themeToggle.addEventListener("click", () => {
+        body.classList.toggle("dark-mode");
+
+        if (body.classList.contains("dark-mode")) {
+          localStorage.setItem("theme", "dark");
+          themeToggle.innerHTML = '<i class="fas fa-sun"></i>';
+        } else {
+          localStorage.setItem("theme", "light");
+          themeToggle.innerHTML = '<i class="fas fa-moon"></i>';
+        }
+
+        updateChartThemes();
+      });
+
+      // Sample data for charts
+      const models = [
+        "Logistic Regression",
+        "Random Forest",
+        "Gradient Boosting",
+        "SVM",
+        "Neural Network",
+      ];
+      const accuracy = [0.873, 0.902, 0.927, 0.885, 0.914];
+      const rocAuc = [0.932, 0.961, 0.974, 0.945, 0.968];
+      const trainingTime = [15, 42, 38, 67, 89];
+
+      // Create charts
+      function createCharts() {
+        // Accuracy chart
+        Plotly.newPlot(
+          "accuracyPlot",
+          [
+            {
+              x: models,
+              y: accuracy,
+              type: "bar",
+              marker: {
+                color: "#667eea",
+              },
+            },
+          ],
+          {
+            title: "Model Accuracy Comparison",
+            paper_bgcolor: "rgba(0,0,0,0)",
+            plot_bgcolor: "rgba(0,0,0,0)",
+            font: {
+              color: body.classList.contains("dark-mode")
+                ? "#f5f7fa"
+                : "#2c3e50",
+            },
+          }
+        );
+
+        // ROC AUC chart
+        Plotly.newPlot(
+          "rocPlot",
+          [
+            {
+              x: models,
+              y: rocAuc,
+              type: "bar",
+              marker: {
+                color: "#764ba2",
+              },
+            },
+          ],
+          {
+            title: "ROC AUC Scores",
+            paper_bgcolor: "rgba(0,0,0,0)",
+            plot_bgcolor: "rgba(0,0,0,0)",
+            font: {
+              color: body.classList.contains("dark-mode")
+                ? "#f5f7fa"
+                : "#2c3e50",
+            },
+          }
+        );
+
+        // Training time chart
+        Plotly.newPlot(
+          "timePlot",
+          [
+            {
+              x: models,
+              y: trainingTime,
+              type: "bar",
+              marker: {
+                color: "#4A00E0",
+              },
+            },
+          ],
+          {
+            title: "Training Time (seconds)",
+            paper_bgcolor: "rgba(0,0,0,0)",
+            plot_bgcolor: "rgba(0,0,0,0)",
+            font: {
+              color: body.classList.contains("dark-mode")
+                ? "#f5f7fa"
+                : "#2c3e50",
+            },
+          }
+        );
+      }
+
+      // Update chart themes when toggling dark mode
+      function updateChartThemes() {
+        const fontColor = body.classList.contains("dark-mode")
+          ? "#f5f7fa"
+          : "#2c3e50";
+
+        Plotly.relayout("accuracyPlot", {
+          "font.color": fontColor,
+        });
+
+        Plotly.relayout("rocPlot", {
+          "font.color": fontColor,
+        });
+
+        Plotly.relayout("timePlot", {
+          "font.color": fontColor,
+        });
+      }
+
+      // Initialize charts when page loads
+      document.addEventListener("DOMContentLoaded", createCharts);
+    </script>
+  </body>
+</html>

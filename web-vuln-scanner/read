@@ -1,0 +1,24 @@
+
+
+
+┌──(sksaddam㉿ideapadGaming)-[/mnt/d/flask/flask_saddam/Render_app/flask_app_ml/web-vuln-scanner]     
+└─$ source /mnt/c/Users/sksad/Desktop/valnarabilites/app3/venv_hackinhg_test/bin/activate
+
+┌──(venv_hackinhg_test)(sksaddam㉿ideapadGaming)-[/mnt/d/flask/flask_saddam/Render_app/flask_app_ml/web-vuln-scanner]
+└─$ python3 8.py
+/mnt/c/Users/sksad/Desktop/valnarabilites/app3/venv_hackinhg_test/lib/python3.13/site-packages/paramiko/pkey.py:100: CryptographyDeprecationWarning: TripleDES has been moved to cryptography.hazmat.decrepit.ciphers.algorithms.TripleDES and will be removed from cryptography.hazmat.primitives.ciphers.algorithms in 48.0.0.
+  "cipher": algorithms.TripleDES,
+/mnt/c/Users/sksad/Desktop/valnarabilites/app3/venv_hackinhg_test/lib/python3.13/site-packages/paramiko/transport.py:258: CryptographyDeprecationWarning: TripleDES has been moved to cryptography.hazmat.decrepit.ciphers.algorithms.TripleDES and will be removed from cryptography.hazmat.primitives.ciphers.algorithms in 48.0.0.
+  "class": algorithms.TripleDES,
+WARNING:__main__:Using auto-generated secret key for development.
+[+] Database initialized successfully
+[+] NMAP module available: True
+[+] Paramiko module available: True
+[+] Starting VulnScanner on https://127.0.0.1:5000 
+[+] CSRF Protection: Enabled
+[+] Kali Integration: Disabled
+ * Serving Flask app '8'
+ * Debug mode: off
+INFO:werkzeug:WARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.
+ * Running on https://127.0.0.1:5000
+INFO:werkzeug:Press CTRL+C to quit

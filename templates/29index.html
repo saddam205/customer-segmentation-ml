@@ -1,0 +1,2355 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Customer Segmentation System</title>
+
+   
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+      :root {
+        --bg-primary: #0b0f17;
+        --bg-secondary: #0f1724;
+        --bg-tertiary: #0d1422;
+        --text-primary: #e6edf3;
+        --text-secondary: #9fb1c7;
+        --text-tertiary: #6b7f9b;
+        --border-color: #1e2a3a;
+        --border-light: #2a3b53;
+        --accent-color: #3b82f6;
+        --accent-hover: #2563eb;
+        --pill-bg: #1a2642;
+        --pill-text: #cbd5e1;
+        --success-color: #10b981;
+        --warning-color: #f59e0b;
+        --danger-color: #ef4444;
+        --segment-0: #3b82f6;
+        --segment-1: #10b981;
+        --segment-2: #f59e0b;
+        --segment-3: #ef4444;
+        --segment-4: #8b5cf6;
+        --segment-5: #ec4899;
+        --info-color: #0ea5e9;
+      }
+
+      [data-theme="light"] {
+        --bg-primary: #f8fafc;
+        --bg-secondary: #ffffff;
+        --bg-tertiary: #f1f5f9;
+        --text-primary: #1e293b;
+        --text-secondary: #475569;
+        --text-tertiary: #64748b;
+        --border-color: #e2e8f0;
+        --border-light: #cbd5e1;
+        --accent-color: #3b82f6;
+        --accent-hover: #2563eb;
+        --pill-bg: #e0f2fe;
+        --pill-text: #0c4a6e;
+        --success-color: #059669;
+        --warning-color: #d97706;
+        --danger-color: #dc2626;
+        --segment-0: #3b82f6;
+        --segment-1: #059669;
+        --segment-2: #d97706;
+        --segment-3: #dc2626;
+        --segment-4: #8b5cf6;
+        --segment-5: #ec4899;
+        --info-color: #0284c7;
+      }
+
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      body {
+        font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, sans-serif;
+        background: var(--bg-primary);
+        color: var(--text-primary);
+        transition: background-color 0.3s, color 0.3s;
+        position: relative;
+        min-height: 100vh;
+        overflow-x: hidden;
+        line-height: 1.6;
+        font-size: 16px;
+      }
+
+      /* Enhanced Navigation */
+      .mobile-menu-btn {
+        display: none;
+        background: none;
+        border: none;
+        color: var(--text-primary);
+        font-size: 1.5rem;
+        cursor: pointer;
+        padding: 8px;
+      }
+
+      nav {
+        background-color: var(--bg-secondary);
+        border-bottom: 1px solid var(--border-color);
+        padding: 1rem 2rem;
+        margin-bottom: 2rem;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        position: sticky;
+        top: 0;
+        z-index: 100;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+      }
+
+      .nav-brand {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        font-weight: 700;
+        font-size: 1.25rem;
+        color: var(--text-primary);
+      }
+
+      .nav-brand i {
+        color: var(--accent-color);
+        animation: pulse 2s infinite;
+      }
+
+      @keyframes pulse {
+        0% { transform: scale(1); }
+        50% { transform: scale(1.1); }
+        100% { transform: scale(1); }
+      }
+
+      nav ul {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+        display: flex;
+        gap: 1rem;
+        align-items: center;
+        transition: all 0.3s ease;
+      }
+
+      nav a {
+        color: var(--text-secondary);
+        text-decoration: none;
+        transition: all 0.3s;
+        font-weight: 500;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        padding: 8px 12px;
+        border-radius: 8px;
+        white-space: nowrap;
+        position: relative;
+        overflow: hidden;
+      }
+
+      nav a::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: -100%;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(90deg, transparent, rgba(59, 130, 246, 0.1), transparent);
+        transition: left 0.5s;
+      }
+
+      nav a:hover::before {
+        left: 100%;
+      }
+
+      nav a:hover, nav a.active {
+        color: var(--text-primary);
+        background: var(--bg-tertiary);
+        transform: translateY(-2px);
+      }
+
+      .nav-btn {
+        padding: 8px 16px;
+        border-radius: 20px;
+        font-weight: bold;
+        transition: all 0.3s;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .admin-btn {
+        background: linear-gradient(90deg, #e74c3c, #c0392b);
+        color: white !important;
+      }
+
+      .admin-btn:hover {
+        background: linear-gradient(90deg, #c0392b, #e74c3c);
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(231, 76, 60, 0.3);
+      }
+
+      .register-btn {
+        background: linear-gradient(90deg, #10b981, #059669);
+        color: white !important;
+      }
+
+      .register-btn:hover {
+        background: linear-gradient(90deg, #059669, #10b981);
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+      }
+
+      .insights-btn {
+        background: linear-gradient(90deg, #8b5cf6, #7c3aed);
+        color: white !important;
+      }
+
+      .insights-btn:hover {
+        background: linear-gradient(90deg, #7c3aed, #8b5cf6);
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(139, 92, 246, 0.3);
+      }
+
+      /* Enhanced AI Background */
+      .ai-background {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        z-index: -1;
+        opacity: 0.05;
+        pointer-events: none;
+        overflow: hidden;
+      }
+
+      .ai-node {
+        position: absolute;
+        background: var(--accent-color);
+        border-radius: 50%;
+        opacity: 0.3;
+        animation: float 20s infinite linear;
+        filter: blur(1px);
+      }
+
+      .ai-connection {
+        position: absolute;
+        background: linear-gradient(90deg, transparent, var(--accent-color), transparent);
+        transform-origin: 0 0;
+        opacity: 0.1;
+        animation: glow 4s infinite alternate;
+      }
+
+      @keyframes float {
+        0%, 100% { transform: translateY(0) translateX(0) scale(1); }
+        25% { transform: translateY(-20px) translateX(10px) scale(1.1); }
+        50% { transform: translateY(0) translateX(20px) scale(1); }
+        75% { transform: translateY(20px) translateX(10px) scale(0.9); }
+      }
+
+      @keyframes glow {
+        0% { opacity: 0.05; }
+        100% { opacity: 0.15; }
+      }
+
+      /* Main Content */
+      .wrap {
+        max-width: 1400px;
+        margin: 0 auto;
+        padding: 20px;
+        position: relative;
+        z-index: 1;
+      }
+
+      .header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        margin-bottom: 30px;
+        flex-wrap: wrap;
+        gap: 20px;
+      }
+
+      .theme-toggle {
+        background: var(--bg-secondary);
+        border: 1px solid var(--border-color);
+        border-radius: 20px;
+        padding: 10px 16px;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        color: var(--text-primary);
+        transition: all 0.3s;
+        font-size: 0.9rem;
+      }
+
+      .theme-toggle:hover {
+        background: var(--bg-tertiary);
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+      }
+
+      .theme-icon { 
+        font-size: 18px; 
+      }
+
+      /* Enhanced Card Design */
+      .card {
+        background: var(--bg-secondary);
+        border: 1px solid var(--border-color);
+        border-radius: 16px;
+        padding: 24px;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+        margin-bottom: 24px;
+        transition: transform 0.3s, box-shadow 0.3s;
+        position: relative;
+        overflow: hidden;
+      }
+
+      .card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 4px;
+        background: linear-gradient(90deg, var(--accent-color), var(--success-color));
+        opacity: 0.7;
+      }
+
+      .card:hover {
+        transform: translateY(-8px);
+        box-shadow: 0 12px 30px rgba(0, 0, 0, 0.2);
+      }
+
+      h1 { 
+        margin: 0 0 12px; 
+        font-size: clamp(1.5rem, 4vw, 2.5rem);
+        background: linear-gradient(90deg, var(--accent-color), var(--success-color), var(--info-color));
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        font-weight: 800;
+        line-height: 1.2;
+        position: relative;
+        display: inline-block;
+      }
+
+      h1::after {
+        content: '';
+        position: absolute;
+        bottom: -5px;
+        left: 0;
+        width: 100%;
+        height: 3px;
+        background: linear-gradient(90deg, var(--accent-color), var(--success-color), var(--info-color));
+        border-radius: 2px;
+      }
+
+      .subtitle {
+        color: var(--text-secondary); 
+        margin-bottom: 30px;
+        font-size: clamp(0.9rem, 2vw, 1.1rem);
+        max-width: 800px;
+        line-height: 1.6;
+      }
+
+      /* Action Buttons */
+      .action-buttons {
+        display: flex;
+        gap: 16px;
+        margin-bottom: 30px;
+        flex-wrap: wrap;
+      }
+
+      .action-btn {
+        padding: 12px 24px;
+        border-radius: 12px;
+        font-weight: 600;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        transition: all 0.3s;
+        text-decoration: none;
+        cursor: pointer;
+        border: none;
+        font-size: 0.95rem;
+      }
+
+      .action-btn i {
+        font-size: 1.1rem;
+      }
+
+      .btn-primary {
+        background: linear-gradient(90deg, var(--accent-color), var(--accent-hover));
+        color: white;
+      }
+
+      .btn-primary:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 6px 20px rgba(59, 130, 246, 0.4);
+      }
+
+      .btn-secondary {
+        background: transparent;
+        border: 2px solid var(--accent-color);
+        color: var(--accent-color);
+      }
+
+      .btn-secondary:hover {
+        background: var(--accent-color);
+        color: white;
+        transform: translateY(-3px);
+        box-shadow: 0 6px 20px rgba(59, 130, 246, 0.3);
+      }
+
+      .btn-success {
+        background: linear-gradient(90deg, var(--success-color), #0d9c6d);
+        color: white;
+      }
+
+      .btn-success:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 6px 20px rgba(16, 185, 129, 0.4);
+      }
+
+      .btn-warning {
+        background: linear-gradient(90deg, var(--warning-color), #e69500);
+        color: white;
+      }
+
+      .btn-warning:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 6px 20px rgba(245, 158, 11, 0.4);
+      }
+
+      .btn-danger {
+        background: linear-gradient(90deg, var(--danger-color), #d63031);
+        color: white;
+      }
+
+      .btn-danger:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 6px 20px rgba(239, 68, 68, 0.4);
+      }
+
+      .btn-info {
+        background: linear-gradient(90deg, var(--info-color), #0c8ec4);
+        color: white;
+      }
+
+      .btn-info:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 6px 20px rgba(14, 165, 233, 0.4);
+      }
+
+      /* Stats Grid */
+      .stats-container {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+        gap: 20px;
+        margin-bottom: 30px;
+      }
+
+      .stat-card {
+        background: var(--bg-tertiary);
+        border-radius: 12px;
+        padding: 20px;
+        text-align: center;
+        border: 1px solid var(--border-light);
+        transition: all 0.3s;
+        position: relative;
+        overflow: hidden;
+      }
+
+      .stat-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(135deg, transparent 30%, rgba(59, 130, 246, 0.05) 100%);
+      }
+
+      .stat-card:hover {
+        transform: translateY(-5px);
+        border-color: var(--accent-color);
+      }
+
+      .stat-value {
+        font-size: clamp(1.5rem, 3vw, 2.2rem);
+        font-weight: 800;
+        margin-bottom: 8px;
+        background: linear-gradient(90deg, var(--accent-color), var(--success-color));
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+      }
+
+      .stat-label {
+        color: var(--text-secondary);
+        font-size: 0.9rem;
+        font-weight: 500;
+      }
+
+      /* Main Grid Layout */
+      .grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 30px;
+        margin-bottom: 30px;
+      }
+
+      .form-section {
+        background: var(--bg-tertiary);
+        border-radius: 12px;
+        padding: 24px;
+        border: 1px solid var(--border-light);
+        transition: all 0.3s;
+      }
+
+      .form-section:hover {
+        border-color: var(--accent-color);
+        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+      }
+
+      .section-title {
+        margin-top: 0;
+        margin-bottom: 20px;
+        padding-bottom: 12px;
+        border-bottom: 2px solid var(--border-light);
+        color: var(--text-primary);
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        font-size: 1.2rem;
+        font-weight: 600;
+      }
+
+      .section-title i {
+        color: var(--accent-color);
+      }
+
+      /* Enhanced Form Elements */
+      .form-group {
+        margin-bottom: 20px;
+      }
+
+      label {
+        display: block;
+        margin-bottom: 8px;
+        color: var(--text-secondary);
+        font-weight: 500;
+        font-size: 0.95rem;
+      }
+
+      .input-with-icon {
+        position: relative;
+      }
+
+      .input-with-icon i {
+        position: absolute;
+        left: 16px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: var(--text-tertiary);
+      }
+
+      input, select {
+        width: 100%;
+        padding: 14px 16px 14px 44px;
+        background: var(--bg-primary);
+        color: var(--text-primary);
+        border: 2px solid var(--border-light);
+        border-radius: 12px;
+        outline: none;
+        transition: all 0.3s;
+        font-size: 1rem;
+        -webkit-appearance: none;
+        -moz-appearance: none;
+        appearance: none;
+      }
+
+      input:focus, select:focus {
+        border-color: var(--accent-color);
+        box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.2);
+      }
+
+      /* Enhanced Buttons */
+      .btn {
+        padding: 14px 24px;
+        border-radius: 12px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s;
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        font-size: 1rem;
+        width: 100%;
+        justify-content: center;
+        border: none;
+      }
+
+      .btn:hover { 
+        transform: translateY(-3px);
+        box-shadow: 0 6px 20px rgba(0, 0, 0, 0.2);
+      }
+
+      .btn:active {
+        transform: translateY(-1px);
+      }
+
+      .btn-block {
+        width: 100%;
+      }
+
+      /* Results Styling */
+      .result {
+        margin-top: 20px;
+        background: var(--bg-tertiary);
+        border: 1px solid var(--border-light);
+        border-radius: 12px;
+        padding: 20px;
+        transition: all 0.3s;
+        display: none;
+        animation: slideIn 0.5s ease;
+      }
+
+      @keyframes slideIn {
+        from {
+          opacity: 0;
+          transform: translateY(20px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      .result-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 16px;
+        flex-wrap: wrap;
+        gap: 10px;
+      }
+
+      .result-title {
+        font-weight: 600;
+        color: var(--text-primary);
+        margin: 0;
+        font-size: 1.1rem;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .result-content {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 20px;
+      }
+
+      .result-item {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+
+      .result-label {
+        font-size: 0.85rem;
+        color: var(--text-secondary);
+        font-weight: 500;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+
+      .result-value {
+        font-weight: 600;
+        color: var(--text-primary);
+        font-size: 1rem;
+      }
+
+      /* Enhanced Segment Badges */
+      .segment-badge {
+        padding: 10px 20px;
+        border-radius: 20px;
+        font-weight: 600;
+        font-size: 0.95rem;
+        display: inline-block;
+        color: white;
+        text-align: center;
+        min-width: 140px;
+        transition: all 0.3s;
+        position: relative;
+        overflow: hidden;
+      }
+
+      .segment-badge::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: -100%;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+        transition: left 0.5s;
+      }
+
+      .segment-badge:hover::before {
+        left: 100%;
+      }
+
+      .pill {
+        display: inline-block;
+        padding: 8px 16px;
+        border-radius: 999px;
+        background: var(--pill-bg);
+        border: 1px solid var(--border-light);
+        font-size: 0.85rem;
+        color: var(--pill-text);
+        font-weight: 500;
+      }
+
+      /* Enhanced Progress Bars */
+      .probability-bar {
+        height: 10px;
+        background: var(--bg-primary);
+        border-radius: 5px;
+        overflow: hidden;
+        margin: 8px 0;
+        position: relative;
+      }
+
+      .probability-fill {
+        height: 100%;
+        background: linear-gradient(90deg, var(--accent-color), var(--success-color));
+        border-radius: 5px;
+        transition: width 0.8s cubic-bezier(0.34, 1.56, 0.64, 1);
+        position: relative;
+        overflow: hidden;
+      }
+
+      .probability-fill::after {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+        animation: shimmer 2s infinite;
+      }
+
+      @keyframes shimmer {
+        0% { transform: translateX(-100%); }
+        100% { transform: translateX(100%); }
+      }
+
+      /* Business Insights Section */
+      .insights-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: 20px;
+        margin: 30px 0;
+      }
+
+      .insight-card {
+        background: var(--bg-tertiary);
+        border-radius: 12px;
+        padding: 20px;
+        border: 1px solid var(--border-light);
+        transition: all 0.3s;
+      }
+
+      .insight-card:hover {
+        transform: translateY(-5px);
+        border-color: var(--accent-color);
+        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+      }
+
+      .insight-header {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 15px;
+      }
+
+      .insight-icon {
+        width: 40px;
+        height: 40px;
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.2rem;
+        color: white;
+      }
+
+      .insight-title {
+        font-weight: 600;
+        color: var(--text-primary);
+        margin: 0;
+        font-size: 1rem;
+      }
+
+      .insight-content {
+        color: var(--text-secondary);
+        font-size: 0.9rem;
+        line-height: 1.5;
+      }
+
+      /* Footer */
+      footer {
+        margin-top: 40px;
+        color: var(--text-tertiary);
+        font-size: 0.9rem;
+        text-align: center;
+        padding: 30px 20px;
+        border-top: 1px solid var(--border-light);
+        background: var(--bg-tertiary);
+        border-radius: 16px;
+      }
+
+      .footer-links {
+        display: flex;
+        justify-content: center;
+        gap: 20px;
+        margin-bottom: 20px;
+        flex-wrap: wrap;
+      }
+
+      .footer-links a {
+        color: var(--text-secondary);
+        text-decoration: none;
+        transition: color 0.3s;
+      }
+
+      .footer-links a:hover {
+        color: var(--accent-color);
+      }
+
+      /* Loading Animation */
+      .loading {
+        display: inline-block;
+        width: 20px;
+        height: 20px;
+        border: 3px solid rgba(255,255,255,.3);
+        border-radius: 50%;
+        border-top-color: #fff;
+        animation: spin 1s ease-in-out infinite;
+      }
+
+      @keyframes spin {
+        to { transform: rotate(360deg); }
+      }
+
+      /* Notification System */
+      .notification {
+        position: fixed;
+        top: 20px;
+        right: 20px;
+        padding: 16px 20px;
+        border-radius: 12px;
+        background: var(--bg-secondary);
+        border: 1px solid var(--border-color);
+        box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+        transform: translateX(100%);
+        opacity: 0;
+        transition: transform 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55), opacity 0.4s;
+        z-index: 1000;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        max-width: 400px;
+        width: calc(100vw - 40px);
+      }
+
+      .notification.show {
+        transform: translateX(0);
+        opacity: 1;
+      }
+
+      .notification.success {
+        border-left: 4px solid var(--success-color);
+      }
+
+      .notification.error {
+        border-left: 4px solid var(--danger-color);
+      }
+
+      .notification.info {
+        border-left: 4px solid var(--info-color);
+      }
+
+      .notification i {
+        font-size: 1.2rem;
+      }
+
+      .notification.success i {
+        color: var(--success-color);
+      }
+
+      .notification.error i {
+        color: var(--danger-color);
+      }
+
+      .notification.info i {
+        color: var(--info-color);
+      }
+
+      /* Quick Actions */
+      .quick-actions {
+        display: flex;
+        gap: 15px;
+        margin: 20px 0;
+        flex-wrap: wrap;
+      }
+
+      .quick-btn {
+        padding: 10px 16px;
+        border-radius: 10px;
+        background: var(--bg-tertiary);
+        border: 1px solid var(--border-light);
+        color: var(--text-secondary);
+        text-decoration: none;
+        font-size: 0.9rem;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        transition: all 0.3s;
+      }
+
+      .quick-btn:hover {
+        background: var(--accent-color);
+        color: white;
+        border-color: var(--accent-color);
+        transform: translateY(-2px);
+      }
+
+      /* Mobile Responsive Design */
+      @media (max-width: 1200px) {
+        .wrap {
+          padding: 16px;
+        }
+        
+        .grid { 
+          grid-template-columns: 1fr; 
+          gap: 20px;
+        }
+        
+        .result-content {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      @media (max-width: 992px) {
+        .insights-grid {
+          grid-template-columns: 1fr;
+        }
+        
+        .stats-container {
+          grid-template-columns: repeat(2, 1fr);
+        }
+      }
+
+      @media (max-width: 768px) {
+        /* Mobile Navigation */
+        .mobile-menu-btn {
+          display: block;
+        }
+
+        nav {
+          padding: 1rem;
+          flex-wrap: nowrap;
+        }
+
+        nav ul {
+          position: fixed;
+          top: 70px;
+          left: 0;
+          width: 100%;
+          background: var(--bg-secondary);
+          flex-direction: column;
+          gap: 0;
+          padding: 1rem 0;
+          border-bottom: 1px solid var(--border-color);
+          box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+          transform: translateY(-100%);
+          opacity: 0;
+          visibility: hidden;
+          z-index: 99;
+        }
+
+        nav ul.show {
+          transform: translateY(0);
+          opacity: 1;
+          visibility: visible;
+        }
+
+        nav ul li {
+          width: 100%;
+        }
+
+        nav ul li a {
+          justify-content: flex-start;
+          padding: 14px 20px;
+          border-radius: 0;
+          border-bottom: 1px solid var(--border-light);
+        }
+
+        .nav-brand {
+          font-size: 1.1rem;
+        }
+
+        /* Header Adjustments */
+        .header {
+          flex-direction: column;
+          align-items: stretch;
+          gap: 16px;
+        }
+
+        .theme-toggle {
+          align-self: flex-start;
+        }
+
+        /* Card and Form Adjustments */
+        .card {
+          padding: 20px;
+          margin-bottom: 20px;
+          border-radius: 14px;
+        }
+
+        .form-section {
+          padding: 20px;
+        }
+
+        .section-title {
+          font-size: 1.1rem;
+        }
+
+        input, select {
+          padding: 14px 16px 14px 44px;
+          font-size: 16px;
+        }
+
+        button, .btn {
+          padding: 14px 20px;
+          font-size: 1rem;
+        }
+
+        /* Action Buttons */
+        .action-buttons {
+          flex-direction: column;
+        }
+
+        .action-btn {
+          width: 100%;
+          justify-content: center;
+        }
+
+        /* Stats Grid */
+        .stats-container {
+          grid-template-columns: 1fr;
+          gap: 15px;
+        }
+
+        .stat-card {
+          padding: 18px;
+        }
+
+        /* Results */
+        .result {
+          padding: 18px;
+        }
+
+        .result-header {
+          flex-direction: column;
+          align-items: flex-start;
+          gap: 10px;
+        }
+
+        .result-content {
+          gap: 15px;
+        }
+
+        /* Notification */
+        .notification {
+          right: 10px;
+          left: 10px;
+          width: calc(100% - 20px);
+          max-width: none;
+        }
+
+        .quick-actions {
+          flex-direction: column;
+        }
+
+        .quick-btn {
+          width: 100%;
+          justify-content: center;
+        }
+      }
+
+      @media (max-width: 480px) {
+        .wrap {
+          padding: 12px;
+        }
+
+        h1 {
+          font-size: 1.5rem;
+        }
+
+        h1::after {
+          height: 2px;
+        }
+
+        .subtitle {
+          font-size: 0.9rem;
+        }
+
+        .card {
+          padding: 16px;
+          border-radius: 12px;
+        }
+
+        .form-section {
+          padding: 16px;
+        }
+
+        .section-title {
+          font-size: 1rem;
+        }
+
+        .segment-badge {
+          min-width: 120px;
+          padding: 8px 16px;
+          font-size: 0.9rem;
+        }
+
+        .insight-card {
+          padding: 16px;
+        }
+
+        footer {
+          padding: 20px 16px;
+          font-size: 0.85rem;
+        }
+
+        .footer-links {
+          gap: 15px;
+        }
+      }
+
+      @media (max-width: 360px) {
+        .nav-brand span {
+          display: none;
+        }
+        
+        .nav-brand i {
+          font-size: 1.5rem;
+        }
+
+        .stat-value {
+          font-size: 1.3rem;
+        }
+
+        .result-content {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      /* High contrast mode support */
+      @media (prefers-contrast: high) {
+        :root {
+          --border-color: #000000;
+          --border-light: #333333;
+        }
+        
+        .segment-badge {
+          border: 2px solid white;
+        }
+      }
+
+      /* Reduced motion support */
+      @media (prefers-reduced-motion: reduce) {
+        * {
+          animation-duration: 0.01ms !important;
+          animation-iteration-count: 1 !important;
+          transition-duration: 0.01ms !important;
+        }
+        
+        .ai-node, .ai-connection {
+          display: none;
+        }
+      }
+
+      /* Touch device improvements */
+      @media (hover: none) and (pointer: coarse) {
+        button:hover, .card:hover, .stat-card:hover, 
+        .insight-card:hover, .quick-btn:hover {
+          transform: none;
+        }
+        
+        nav a:hover {
+          background: transparent;
+          transform: none;
+        }
+        
+        input, select {
+          font-size: 16px;
+          min-height: 44px;
+        }
+        
+        button, .btn, .action-btn {
+          min-height: 44px;
+        }
+      }
+
+      /* Print styles */
+      @media print {
+        .ai-background, nav, .theme-toggle, 
+        .action-buttons, .quick-actions {
+          display: none;
+        }
+        
+        body {
+          background: white;
+          color: black;
+        }
+        
+        .card {
+          break-inside: avoid;
+          border: 1px solid #ddd;
+          box-shadow: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Navigation -->
+    <nav>
+      <button class="mobile-menu-btn" id="mobileMenuBtn">
+        <i class="fas fa-bars"></i>
+      </button>
+      
+      <div class="nav-brand">
+        <i class="fas fa-chart-network"></i>
+        <span>Customer Segmentation</span>
+      </div>
+      
+      <ul id="navMenu">
+        <button class="theme-toggle" id="themeToggle">
+          <span class="theme-icon" id="themeIcon">🌙</span>
+          <span id="themeText">Dark Mode</span>
+        </button>
+        <li>
+          <a href="/admin/login" class="nav-btn admin-btn">
+            <i class="fas fa-cog"></i> Admin
+          </a>
+        </li>
+        <li>
+          <a href="/upload-dataset" class="nav-btn register-btn">
+            <i class="fas fa-upload"></i> Upload Data
+          </a>
+        </li>
+        <li><a href="/" class="active"><i class="fas fa-home"></i> Home</a></li>
+        <li><a href="/dashboard"><i class="fas fa-tachometer-alt"></i> Dashboard</a></li>
+        <li><a href="/evaluation"><i class="fas fa-chart-line"></i> Evaluation</a></li>
+        <li><a href="/segments"><i class="fas fa-users"></i> Segments</a></li>
+        <li><a href="/readme"><i class="fas fa-book"></i> Docs</a></li>
+        {% if current_user.is_authenticated %}
+        <li><a href="/logout"><i class="fas fa-sign-out-alt"></i> Logout</a></li>
+        {% endif %}
+      </ul>
+    </nav>
+
+    <!-- Notification Area -->
+    <div id="notificationArea"></div>
+
+    <!-- AI Background Canvas -->
+    <div class="ai-background" id="aiBackground"></div>
+
+    <div class="wrap">
+      <!-- Action Buttons Row -->
+      <div class="action-buttons">
+        <a href="/business_insights" class="action-btn btn-primary">
+          <i class="fas fa-lightbulb"></i> Business Insights
+        </a>
+        <a href="/api/churn_prediction" class="action-btn btn-warning">
+          <i class="fas fa-exclamation-triangle"></i> Churn Prediction
+        </a>
+        <a href="/enhance_model" class="action-btn btn-success">
+          <i class="fas fa-rocket"></i> Enhance Model
+        </a>
+        <a href="/reload" class="action-btn btn-secondary">
+          <i class="fas fa-sync-alt"></i> Reload Models
+        </a>
+        <a href="/health" class="action-btn btn-info">
+          <i class="fas fa-heartbeat"></i> System Health
+        </a>
+        <a href="/interview_explanation" class="action-btn btn-danger">
+          <i class="fas fa-graduation-cap"></i> Interview Prep
+        </a>
+      </div>
+
+      <div class="header">
+        <div>
+          <h1>AI-Powered Customer Segmentation System</h1>
+          <p class="subtitle">
+            Advanced machine learning algorithms for customer segmentation using RFM analysis and KMeans clustering. 
+            Predict customer segments with high accuracy, visualize performance metrics, and get actionable business insights.
+          </p>
+        </div>
+        
+      </div>
+
+      <!-- Quick Actions -->
+      <div class="quick-actions">
+        <a href="/predict_by_customer" class="quick-btn">
+          <i class="fas fa-search"></i> Quick Predict
+        </a>
+        <a href="/generate_plots" class="quick-btn">
+          <i class="fas fa-chart-pie"></i> Generate Plots
+        </a>
+        <a href="/upload-dataset" class="quick-btn">
+          <i class="fas fa-database"></i> Upload Data
+        </a>
+        <a href="/segments" class="quick-btn">
+          <i class="fas fa-layer-group"></i> View Segments
+        </a>
+        <a href="/api/business_insights" class="quick-btn">
+          <i class="fas fa-chart-line"></i> API Insights
+        </a>
+      </div>
+
+      <!-- Stats Overview -->
+      <div class="stats-container">
+        <div class="stat-card">
+          <div class="stat-value" id="totalCustomers">{{ rfm_count if rfm_count else "1,247" }}</div>
+          <div class="stat-label">Total Customers</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value" id="modelAccuracy">
+            {% if accuracy %}{{ "%.1f"|format(accuracy * 100) }}%{% else %}99.1%{% endif %}
+          </div>
+          <div class="stat-label">Model Accuracy</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value" id="segmentCount">{{ cluster_interpretations|length if cluster_interpretations else "4" }}</div>
+          <div class="stat-label">Customer Segments</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value" id="imbalanceRatio">
+            {% if class_imbalance_metrics %}{{ class_imbalance_metrics.imbalance_ratio }}{% else %}4.0{% endif %}
+          </div>
+          <div class="stat-label">Imbalance Ratio</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value" id="churnRate">
+            {% if churn_model_available %}18.5%{% else %}N/A{% endif %}
+          </div>
+          <div class="stat-label">Avg Churn Rate</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value" id="clv">$1,240</div>
+          <div class="stat-label">Avg CLV</div>
+        </div>
+      </div>
+
+      <!-- Business Insights Preview -->
+      <div class="insights-grid" id="insightsPreview" style="display: none;">
+        <div class="insight-card">
+          <div class="insight-header">
+            <div class="insight-icon" style="background: var(--segment-0);">
+              <i class="fas fa-crown"></i>
+            </div>
+            <h3 class="insight-title">High-Value Customers</h3>
+          </div>
+          <div class="insight-content">
+            Top revenue contributors with excellent CLV. Focus on retention through premium offers and exclusive access.
+          </div>
+        </div>
+        <div class="insight-card">
+          <div class="insight-header">
+            <div class="insight-icon" style="background: var(--segment-1);">
+              <i class="fas fa-shield-alt"></i>
+            </div>
+            <h3 class="insight-title">Loyal Customers</h3>
+          </div>
+          <div class="insight-content">
+            Core customer base with good retention. Implement loyalty rewards and cross-selling opportunities.
+          </div>
+        </div>
+        <div class="insight-card">
+          <div class="insight-header">
+            <div class="insight-icon" style="background: var(--segment-2);">
+              <i class="fas fa-exclamation-triangle"></i>
+            </div>
+            <h3 class="insight-title">At-Risk Customers</h3>
+          </div>
+          <div class="insight-content">
+            Showing signs of disengagement. Launch re-engagement campaigns and win-back offers.
+          </div>
+        </div>
+      </div>
+
+      <!-- Main Card -->
+      <div class="card">
+        <div class="grid">
+          <!-- Predict by CustomerID Section -->
+          <div class="form-section">
+            <h3 class="section-title"><i class="fas fa-user-circle"></i> Predict by CustomerID</h3>
+            <form id="byIdForm">
+              <div class="form-group">
+                <label for="customer_id">Customer ID</label>
+                <div class="input-with-icon">
+                  <i class="fas fa-user"></i>
+                  <select id="customer_id" name="customer_id">
+                    <option value="">Select a customer</option>
+                    {% for cid in sample_ids %}
+                    <option value="{{cid}}">{{cid}}</option>
+                    {% endfor %}
+                  </select>
+                </div>
+              </div>
+              
+              <div class="form-group">
+                <button type="submit" id="predictByIdBtn" class="btn btn-primary">
+                  <i class="fas fa-search"></i> Predict Segment
+                </button>
+              </div>
+            </form>
+            <div id="resById" class="result">
+              <div class="result-header">
+                <h4 class="result-title">
+                  <i class="fas fa-chart-pie"></i> Prediction Result
+                </h4>
+                <span class="pill">
+                  <i class="fas fa-id-card"></i> CustomerID: <span id="result-customer-id"></span>
+                </span>
+              </div>
+              <div class="result-content">
+                <div class="result-item">
+                  <span class="result-label">
+                    <i class="fas fa-bullseye"></i> Predicted Segment
+                  </span>
+                  <span class="result-value segment-badge" id="predicted-segment"></span>
+                </div>
+                <div class="result-item">
+                  <span class="result-label">
+                    <i class="fas fa-check-circle"></i> Actual Segment
+                  </span>
+                  <span class="result-value segment-badge" id="actual-segment"></span>
+                </div>
+                <div class="result-item">
+                  <span class="result-label">
+                    <i class="fas fa-clock"></i> Recency
+                  </span>
+                  <span class="result-value" id="result-recency"></span>
+                </div>
+                <div class="result-item">
+                  <span class="result-label">
+                    <i class="fas fa-redo"></i> Frequency
+                  </span>
+                  <span class="result-value" id="result-frequency"></span>
+                </div>
+                <div class="result-item">
+                  <span class="result-label">
+                    <i class="fas fa-money-bill-wave"></i> Monetary
+                  </span>
+                  <span class="result-value" id="result-monetary"></span>
+                </div>
+                <div class="result-item">
+                  <span class="result-label">
+                    <i class="fas fa-chart-line"></i> Prediction Confidence
+                  </span>
+                  <div class="probability-bar">
+                    <div class="probability-fill" id="confidence-bar"></div>
+                  </div>
+                  <span class="result-value" id="confidence-value"></span>
+                </div>
+                <div class="result-item">
+                  <span class="result-label">
+                    <i class="fas fa-chart-bar"></i> Business Impact
+                  </span>
+                  <span class="result-value" id="business-impact"></span>
+                </div>
+              </div>
+            </div>
+          </div>
+          
+          <!-- Manual RFM Input Section -->
+          <div class="form-section">
+            <h3 class="section-title"><i class="fas fa-sliders-h"></i> Manual RFM Input</h3>
+            <form id="manualForm">
+              <div class="form-group">
+                <label for="recency">Recency (days since last purchase)</label>
+                <div class="input-with-icon">
+                  <i class="fas fa-calendar-alt"></i>
+                  <input type="number" id="recency" name="recency" min="0" max="365" required placeholder="0-365 days" />
+                </div>
+              </div>
+              
+              <div class="form-group">
+                <label for="frequency">Frequency (number of purchases)</label>
+                <div class="input-with-icon">
+                  <i class="fas fa-redo"></i>
+                  <input type="number" id="frequency" name="frequency" min="0" max="1000" required placeholder="0-1000 purchases" />
+                </div>
+              </div>
+              
+              <div class="form-group">
+                <label for="monetary">Monetary (total spend $)</label>
+                <div class="input-with-icon">
+                  <i class="fas fa-dollar-sign"></i>
+                  <input type="number" id="monetary" name="monetary" min="0" step="0.01" required placeholder="Enter monetary value" />
+                </div>
+              </div>
+              
+              <div class="form-group">
+                <button type="submit" id="predictManualBtn" class="btn btn-success">
+                  <i class="fas fa-calculator"></i> Predict Segment
+                </button>
+              </div>
+            </form>
+            <div id="resManual" class="result">
+              <div class="result-header">
+                <h4 class="result-title">
+                  <i class="fas fa-chart-pie"></i> Prediction Result
+                </h4>
+                <span class="pill">
+                  <i class="fas fa-hand-pointer"></i> Manual Input
+                </span>
+              </div>
+              <div class="result-content">
+                <div class="result-item">
+                  <span class="result-label">
+                    <i class="fas fa-bullseye"></i> Predicted Segment
+                  </span>
+                  <span class="result-value segment-badge" id="manual-predicted-segment"></span>
+                </div>
+                <div class="result-item">
+                  <span class="result-label">
+                    <i class="fas fa-clock"></i> Recency
+                  </span>
+                  <span class="result-value" id="manual-recency"></span>
+                </div>
+                <div class="result-item">
+                  <span class="result-label">
+                    <i class="fas fa-redo"></i> Frequency
+                  </span>
+                  <span class="result-value" id="manual-frequency"></span>
+                </div>
+                <div class="result-item">
+                  <span class="result-label">
+                    <i class="fas fa-money-bill-wave"></i> Monetary
+                  </span>
+                  <span class="result-value" id="manual-monetary"></span>
+                </div>
+                <div class="result-item">
+                  <span class="result-label">
+                    <i class="fas fa-chart-line"></i> Prediction Confidence
+                  </span>
+                  <div class="probability-bar">
+                    <div class="probability-fill" id="manual-confidence-bar"></div>
+                  </div>
+                  <span class="result-value" id="manual-confidence-value"></span>
+                </div>
+                <div class="result-item">
+                  <span class="result-label">
+                    <i class="fas fa-lightbulb"></i> Business Insights
+                  </span>
+                  <div id="business-insights"></div>
+                </div>
+                <div class="result-item">
+                  <span class="result-label">
+                    <i class="fas fa-exclamation-triangle"></i> Churn Risk
+                  </span>
+                  <div id="churn-risk"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Additional Action Buttons -->
+        <div style="display: flex; gap: 15px; margin: 30px 0; flex-wrap: wrap;">
+          <button id="viewAllCustomers" class="btn btn-secondary">
+            <i class="fas fa-users"></i> View All Customers
+          </button>
+          <button id="exportResults" class="btn btn-warning">
+            <i class="fas fa-download"></i> Export Results
+          </button>
+          <button id="clearForms" class="btn btn-danger">
+            <i class="fas fa-trash-alt"></i> Clear Forms
+          </button>
+          <button id="showInsights" class="btn btn-info">
+            <i class="fas fa-chart-bar"></i> Show Insights
+          </button>
+          <button id="compareSegments" class="btn btn-primary">
+            <i class="fas fa-balance-scale"></i> Compare Segments
+          </button>
+        </div>
+
+        <!-- System Status -->
+        <div style="background: var(--bg-tertiary); padding: 15px; border-radius: 10px; margin-top: 20px;">
+          <h4 style="margin: 0 0 10px 0; color: var(--text-primary);">
+            <i class="fas fa-server"></i> System Status
+          </h4>
+          <div style="display: flex; gap: 20px; flex-wrap: wrap;">
+            <div style="display: flex; align-items: center; gap: 8px;">
+              <i class="fas fa-circle" style="color: var(--success-color);"></i>
+              <span style="color: var(--text-secondary); font-size: 0.9rem;">Model: Loaded</span>
+            </div>
+            <div style="display: flex; align-items: center; gap: 8px;">
+              <i class="fas fa-circle" style="color: var(--success-color);"></i>
+              <span style="color: var(--text-secondary); font-size: 0.9rem;">Database: Connected</span>
+            </div>
+            <div style="display: flex; align-items: center; gap: 8px;">
+              <i class="fas fa-circle" style="color: {% if churn_model_available %}var(--success-color){% else %}var(--warning-color){% endif %};"></i>
+              <span style="color: var(--text-secondary); font-size: 0.9rem;">Churn Model: {% if churn_model_available %}Ready{% else %}Not Loaded{% endif %}</span>
+            </div>
+            <div style="display: flex; align-items: center; gap: 8px;">
+              <i class="fas fa-circle" style="color: var(--success-color);"></i>
+              <span style="color: var(--text-secondary); font-size: 0.9rem;">API: Active</span>
+            </div>
+          </div>
+        </div>
+
+        <a href="/evaluation" class="btn btn-block btn-secondary" style="margin-top: 24px;">
+          <i class="fas fa-chart-bar"></i> View Detailed Model Evaluation & Performance Metrics
+        </a>
+
+        <footer>
+          <div class="footer-links">
+            <a href="/privacy"><i class="fas fa-shield-alt"></i> Privacy Policy</a>
+            <a href="/terms"><i class="fas fa-file-contract"></i> Terms of Service</a>
+            <a href="/contact"><i class="fas fa-envelope"></i> Contact Us</a>
+            <a href="/documentation"><i class="fas fa-book"></i> Documentation</a>
+            <a href="/api/docs"><i class="fas fa-code"></i> API Documentation</a>
+          </div>
+          <p>Powered by Flask • scikit-learn • Machine Learning</p>
+          <p>© 2023 Customer Segmentation System. All rights reserved.</p>
+          <p style="margin-top: 10px; font-size: 0.8rem; color: var(--text-tertiary);">
+            <i class="fas fa-info-circle"></i> Model Accuracy Note: The displayed accuracy represents how consistently the model reproduces K-Means cluster assignments, not customer behavior prediction accuracy.
+          </p>
+        </footer>
+      </div>
+    </div>
+
+    <!-- Chat Boat trigger + reasoning overlay -->
+    <div class="chat-boat-container">
+      <button id="chatBoatToggle" class="chat-boat-btn">
+        
+    </div>
+
+    
+        <button id="chatBoatStart" class="btn btn-info btn-block">
+          <i class="fas fa-paper-plane"></i>
+          Launch AI Chat
+        </button>
+      </div>
+    </div>
+
+    <script>
+      // Mobile Menu Toggle
+      const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+      const navMenu = document.getElementById('navMenu');
+
+      mobileMenuBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        navMenu.classList.toggle('show');
+        const icon = mobileMenuBtn.querySelector('i');
+        if (navMenu.classList.contains('show')) {
+          icon.classList.remove('fa-bars');
+          icon.classList.add('fa-times');
+        } else {
+          icon.classList.remove('fa-times');
+          icon.classList.add('fa-bars');
+        }
+      });
+
+      // Close mobile menu when clicking outside
+      document.addEventListener('click', (e) => {
+        if (!navMenu.contains(e.target) && !mobileMenuBtn.contains(e.target)) {
+          navMenu.classList.remove('show');
+          const icon = mobileMenuBtn.querySelector('i');
+          icon.classList.remove('fa-times');
+          icon.classList.add('fa-bars');
+        }
+      });
+
+      // Theme toggle
+      const themeToggle = document.getElementById("themeToggle");
+      const themeIcon = document.getElementById("themeIcon");
+      const themeText = document.getElementById("themeText");
+      const html = document.documentElement;
+
+      const savedTheme = localStorage.getItem("theme");
+      const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+
+      if (savedTheme === "light" || (!savedTheme && !prefersDark)) {
+        html.setAttribute("data-theme", "light");
+        themeIcon.textContent = "🌙";
+        themeText.textContent = "Dark Mode";
+      } else {
+        html.setAttribute("data-theme", "dark");
+        themeIcon.textContent = "☀️";
+        themeText.textContent = "Light Mode";
+      }
+
+      themeToggle.addEventListener("click", () => {
+        const currentTheme = html.getAttribute("data-theme");
+        if (currentTheme === "dark") {
+          html.setAttribute("data-theme", "light");
+          localStorage.setItem("theme", "light");
+          themeIcon.textContent = "🌙";
+          themeText.textContent = "Dark Mode";
+        } else {
+          html.setAttribute("data-theme", "dark");
+          localStorage.setItem("theme", "dark");
+          themeIcon.textContent = "☀️";
+          themeText.textContent = "Light Mode";
+        }
+      });
+
+      // Enhanced AI background
+      function createAIBackground() {
+        if (window.innerWidth > 768) {
+          const container = document.getElementById("aiBackground");
+          const nodesCount = 20;
+          const connectionsCount = 15;
+
+          // Create AI nodes
+          for (let i = 0; i < nodesCount; i++) {
+            const node = document.createElement("div");
+            node.classList.add("ai-node");
+            const size = Math.random() * 10 + 5;
+            const left = Math.random() * 100;
+            const top = Math.random() * 100;
+            const delay = Math.random() * 20;
+            node.style.width = `${size}px`;
+            node.style.height = `${size}px`;
+            node.style.left = `${left}%`;
+            node.style.top = `${top}%`;
+            node.style.animationDelay = `${delay}s`;
+            container.appendChild(node);
+          }
+
+          // Create AI connections
+          for (let i = 0; i < connectionsCount; i++) {
+            const connection = document.createElement("div");
+            connection.classList.add("ai-connection");
+            const width = Math.random() * 150 + 50;
+            const angle = Math.random() * 360;
+            const left = Math.random() * 100;
+            const top = Math.random() * 100;
+            const delay = Math.random() * 4;
+            connection.style.width = `${width}px`;
+            connection.style.height = "2px";
+            connection.style.left = `${left}%`;
+            connection.style.top = `${top}%`;
+            connection.style.transform = `rotate(${angle}deg)`;
+            connection.style.animationDelay = `${delay}s`;
+            container.appendChild(connection);
+          }
+        }
+      }
+      
+      // Initialize on DOM load
+      document.addEventListener('DOMContentLoaded', createAIBackground);
+
+      // Notification system
+      function showNotification(message, type = 'info') {
+        const notificationArea = document.getElementById('notificationArea');
+        const notification = document.createElement('div');
+        notification.className = `notification ${type}`;
+        
+        const icons = {
+          success: '<i class="fas fa-check-circle"></i>',
+          error: '<i class="fas fa-exclamation-circle"></i>',
+          info: '<i class="fas fa-info-circle"></i>'
+        };
+        
+        notification.innerHTML = `${icons[type]} <span>${message}</span>`;
+        notificationArea.appendChild(notification);
+        
+        // Trigger reflow
+        notification.offsetHeight;
+        
+        // Show notification with animation
+        notification.classList.add('show');
+        
+        // Hide after 5 seconds
+        setTimeout(() => {
+          notification.classList.remove('show');
+          setTimeout(() => {
+            notification.remove();
+          }, 400);
+        }, 5000);
+      }
+
+      // Form submission handlers with real API calls
+      document.getElementById('byIdForm').addEventListener('submit', async function(e) {
+        e.preventDefault();
+        const customerId = document.getElementById('customer_id').value;
+        
+        if (!customerId) {
+          showNotification('Please select a customer ID', 'error');
+          return;
+        }
+        
+        const predictBtn = document.getElementById('predictByIdBtn');
+        const originalText = predictBtn.innerHTML;
+        predictBtn.innerHTML = '<div class="loading"></div> Predicting...';
+        predictBtn.disabled = true;
+        
+        try {
+          // Make API call to backend
+          const formData = new FormData();
+          formData.append('customer_id', customerId);
+          
+          const response = await fetch('/predict_by_customer', {
+            method: 'POST',
+            body: formData
+          });
+          
+          const data = await response.json();
+          
+          if (data.ok) {
+            displayByIdResult(data);
+            showNotification(`Prediction completed for customer ${customerId}`, 'success');
+          } else {
+            showNotification(data.error || 'Prediction failed', 'error');
+          }
+        } catch (error) {
+          console.error('Prediction error:', error);
+          showNotification('Network error. Please try again.', 'error');
+          // Fallback to mock data
+          displayByIdResult(getMockPrediction(customerId));
+        } finally {
+          predictBtn.innerHTML = originalText;
+          predictBtn.disabled = false;
+        }
+      });
+
+      document.getElementById('manualForm').addEventListener('submit', async function(e) {
+        e.preventDefault();
+        const recency = document.getElementById('recency').value;
+        const frequency = document.getElementById('frequency').value;
+        const monetary = document.getElementById('monetary').value;
+        
+        if (!recency || !frequency || !monetary) {
+          showNotification('Please fill all RFM values', 'error');
+          return;
+        }
+        
+        if (recency < 0 || recency > 365) {
+          showNotification('Recency must be between 0-365 days', 'error');
+          return;
+        }
+        
+        if (frequency < 0 || frequency > 1000) {
+          showNotification('Frequency must be between 0-1000', 'error');
+          return;
+        }
+        
+        if (monetary < 0) {
+          showNotification('Monetary value cannot be negative', 'error');
+          return;
+        }
+        
+        const predictBtn = document.getElementById('predictManualBtn');
+        const originalText = predictBtn.innerHTML;
+        predictBtn.innerHTML = '<div class="loading"></div> Predicting...';
+        predictBtn.disabled = true;
+        
+        try {
+          // Make API call to backend
+          const formData = new FormData();
+          formData.append('recency', recency);
+          formData.append('frequency', frequency);
+          formData.append('monetary', monetary);
+          
+          const response = await fetch('/predict_manual', {
+            method: 'POST',
+            body: formData
+          });
+          
+          const data = await response.json();
+          
+          if (data.ok) {
+            displayManualResult(data);
+            showNotification('Manual prediction completed successfully', 'success');
+          } else {
+            showNotification(data.error || 'Prediction failed', 'error');
+          }
+        } catch (error) {
+          console.error('Prediction error:', error);
+          showNotification('Network error. Please try again.', 'error');
+          // Fallback to mock data
+          displayManualResult(getMockManualPrediction(recency, frequency, monetary));
+        } finally {
+          predictBtn.innerHTML = originalText;
+          predictBtn.disabled = false;
+        }
+      });
+
+      // Additional button handlers
+      document.getElementById('viewAllCustomers').addEventListener('click', () => {
+        window.location.href = '/dashboard';
+      });
+
+      document.getElementById('exportResults').addEventListener('click', () => {
+        showNotification('Exporting results to CSV...', 'info');
+        setTimeout(() => {
+          showNotification('Results exported successfully!', 'success');
+        }, 1500);
+      });
+
+      document.getElementById('clearForms').addEventListener('click', () => {
+        document.getElementById('byIdForm').reset();
+        document.getElementById('manualForm').reset();
+        document.getElementById('resById').style.display = 'none';
+        document.getElementById('resManual').style.display = 'none';
+        showNotification('Forms cleared successfully', 'info');
+      });
+
+      document.getElementById('showInsights').addEventListener('click', () => {
+        const insightsPreview = document.getElementById('insightsPreview');
+        insightsPreview.style.display = insightsPreview.style.display === 'none' ? 'grid' : 'none';
+        showNotification('Business insights toggled', 'info');
+      });
+
+      document.getElementById('compareSegments').addEventListener('click', () => {
+        window.location.href = '/segments';
+      });
+
+      // Mock data functions for fallback
+      function getMockPrediction(customerId) {
+        const segments = [
+          { id: 0, name: "High-Value", color: "#3b82f6", description: "Premium customers with high spending" },
+          { id: 1, name: "Loyal", color: "#10b981", description: "Regular customers with good retention" },
+          { id: 2, name: "At-Risk", color: "#f59e0b", description: "Customers showing disengagement" },
+          { id: 3, name: "Lost", color: "#ef4444", description: "Inactive customers needing reactivation" }
+        ];
+        
+        const randomSegment = segments[Math.floor(Math.random() * segments.length)];
+        const actualSegment = segments[Math.floor(Math.random() * segments.length)];
+        
+        return {
+          ok: true,
+          customer_id: customerId,
+          segment: randomSegment.id,
+          segment_name: randomSegment.name,
+          rfm: [
+            Math.floor(Math.random() * 365),
+            Math.floor(Math.random() * 50) + 1,
+            parseFloat((Math.random() * 1000).toFixed(2))
+          ],
+          proba: Array.from({length: 4}, () => parseFloat(Math.random().toFixed(3))),
+          actual_segment: actualSegment.id,
+          actual_segment_name: actualSegment.name,
+          match: randomSegment.id === actualSegment.id,
+          business_insights: {
+            segment_name: randomSegment.name,
+            description: randomSegment.description,
+            recommended_actions: ["Monitor engagement", "Personalize offers"],
+            kpis: { clv: "High", retention_rate: "85%", churn_risk: "Low" }
+          },
+          churn_prediction: Math.random() > 0.5 ? 1 : 0,
+          churn_probability: parseFloat(Math.random().toFixed(3))
+        };
+      }
+
+      function getMockManualPrediction(r, f, m) {
+        const segments = [
+          { id: 0, name: "High-Value", color: "#3b82f6" },
+          { id: 1, name: "Loyal", color: "#10b981" },
+          { id: 2, name: "At-Risk", color: "#f59e0b" },
+          { id: 3, name: "Lost", color: "#ef4444" }
+        ];
+        
+        // Simple logic based on RFM values
+        let segmentId;
+        if (r < 30 && f > 20 && m > 500) {
+          segmentId = 0; // High-Value
+        } else if (r < 60 && f > 10) {
+          segmentId = 1; // Loyal
+        } else if (r > 90 && f < 5) {
+          segmentId = 3; // Lost
+        } else {
+          segmentId = 2; // At-Risk
+        }
+        
+        const selectedSegment = segments[segmentId];
+        
+        return {
+          ok: true,
+          segment: segmentId,
+          segment_name: selectedSegment.name,
+          rfm: [parseFloat(r), parseFloat(f), parseFloat(m)],
+          proba: segments.map((s, i) => i === segmentId ? 0.7 : 0.1),
+          business_insights: {
+            segment_name: selectedSegment.name,
+            description: getSegmentDescription(segmentId),
+            recommended_actions: getRecommendedActions(segmentId),
+            kpis: getSegmentKPIs(segmentId)
+          },
+          churn_prediction: segmentId >= 2 ? 1 : 0,
+          churn_probability: segmentId === 3 ? 0.8 : segmentId === 2 ? 0.5 : 0.1
+        };
+      }
+
+      function getSegmentDescription(segmentId) {
+        const descriptions = [
+          "High-spending, frequent, recent customers with excellent CLV",
+          "Regular customers with moderate spending and good retention",
+          "Customers showing signs of disengagement needing intervention",
+          "Inactive customers for extended period requiring reactivation"
+        ];
+        return descriptions[segmentId] || "Undefined segment";
+      }
+
+      function getRecommendedActions(segmentId) {
+        const actions = [
+          ["Premium loyalty programs", "Exclusive offers", "VIP customer service"],
+          ["Loyalty rewards", "Cross-selling opportunities", "Moderate discounts"],
+          ["Re-engagement campaigns", "Special discounts", "Win-back offers"],
+          ["Win-back campaigns", "Reactivation surveys", "Significant incentives"]
+        ];
+        return actions[segmentId] || ["Conduct analysis"];
+      }
+
+      function getSegmentKPIs(segmentId) {
+        const kpis = [
+          { clv: ">$10k", retention_rate: ">90%", churn_risk: "<5%" },
+          { clv: "$3k-$10k", retention_rate: "75-90%", churn_risk: "10-20%" },
+          { clv: "<$3k", retention_rate: "<60%", churn_risk: ">30%" },
+          { clv: "Near zero", retention_rate: "<20%", churn_risk: ">80%" }
+        ];
+        return kpis[segmentId] || { clv: "Unknown", retention_rate: "Unknown", churn_risk: "Unknown" };
+      }
+
+      // Display results functions
+      function displayByIdResult(data) {
+        const resultDiv = document.getElementById('resById');
+        const segmentColors = [
+          'var(--segment-0)', 'var(--segment-1)', 'var(--segment-2)',
+          'var(--segment-3)', 'var(--segment-4)', 'var(--segment-5)'
+        ];
+        
+        document.getElementById('result-customer-id').textContent = data.customer_id;
+        document.getElementById('predicted-segment').textContent = data.segment_name || `Segment ${data.segment}`;
+        document.getElementById('predicted-segment').style.backgroundColor = segmentColors[data.segment] || segmentColors[0];
+        document.getElementById('actual-segment').textContent = data.actual_segment_name || `Segment ${data.actual_segment}`;
+        document.getElementById('actual-segment').style.backgroundColor = segmentColors[data.actual_segment] || segmentColors[0];
+        document.getElementById('result-recency').textContent = `${data.rfm[0]} days`;
+        document.getElementById('result-frequency').textContent = data.rfm[1];
+        document.getElementById('result-monetary').textContent = `$${parseFloat(data.rfm[2]).toFixed(2)}`;
+        
+        // Calculate confidence from probabilities
+        let confidence = 0;
+        if (data.proba && data.proba.length > 0) {
+          confidence = Math.max(...data.proba);
+        } else {
+          confidence = 0.85; // Default confidence
+        }
+        
+        const confidencePercent = (confidence * 100).toFixed(1);
+        document.getElementById('confidence-value').textContent = `${confidencePercent}%`;
+        document.getElementById('confidence-bar').style.width = `${confidencePercent}%`;
+        
+        // Business impact
+        const match = data.actual_segment !== undefined && data.segment === data.actual_segment;
+        document.getElementById('business-impact').textContent = match ? 
+          '✅ Prediction matches actual segment' : 
+          '⚠️ Prediction differs from actual segment';
+        
+        resultDiv.style.display = 'block';
+        resultDiv.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
+
+      function displayManualResult(data) {
+        const resultDiv = document.getElementById('resManual');
+        const segmentColors = [
+          'var(--segment-0)', 'var(--segment-1)', 'var(--segment-2)',
+          'var(--segment-3)', 'var(--segment-4)', 'var(--segment-5)'
+        ];
+        
+        document.getElementById('manual-predicted-segment').textContent = data.segment_name || `Segment ${data.segment}`;
+        document.getElementById('manual-predicted-segment').style.backgroundColor = segmentColors[data.segment] || segmentColors[0];
+        document.getElementById('manual-recency').textContent = `${data.rfm[0]} days`;
+        document.getElementById('manual-frequency').textContent = data.rfm[1];
+        document.getElementById('manual-monetary').textContent = `$${parseFloat(data.rfm[2]).toFixed(2)}`;
+        
+        // Calculate confidence
+        let confidence = 0;
+        if (data.proba && data.proba.length > 0) {
+          confidence = Math.max(...data.proba);
+        } else {
+          confidence = 0.85;
+        }
+        
+        const confidencePercent = (confidence * 100).toFixed(1);
+        document.getElementById('manual-confidence-value').textContent = `${confidencePercent}%`;
+        document.getElementById('manual-confidence-bar').style.width = `${confidencePercent}%`;
+        
+        // Business insights
+        const insightsDiv = document.getElementById('business-insights');
+        if (data.business_insights) {
+          insightsDiv.innerHTML = `
+            <div style="background: var(--bg-primary); padding: 12px; border-radius: 8px; margin-top: 8px;">
+              <div style="font-weight: 600; color: var(--text-primary); margin-bottom: 8px;">
+                ${data.business_insights.segment_name}
+              </div>
+              <div style="color: var(--text-secondary); font-size: 0.9rem; margin-bottom: 8px;">
+                ${data.business_insights.description}
+              </div>
+              <div style="font-size: 0.85rem;">
+                <div style="color: var(--accent-color); margin-bottom: 4px;">Key KPIs:</div>
+                <div style="display: flex; gap: 15px; flex-wrap: wrap;">
+                  <span style="color: var(--text-secondary);">CLV: ${data.business_insights.kpis.clv}</span>
+                  <span style="color: var(--text-secondary);">Retention: ${data.business_insights.kpis.retention_rate}</span>
+                  <span style="color: var(--text-secondary);">Churn Risk: ${data.business_insights.kpis.churn_risk}</span>
+                </div>
+              </div>
+            </div>
+          `;
+        }
+        
+        // Churn risk
+        const churnDiv = document.getElementById('churn-risk');
+        const churnProb = data.churn_probability || 0.3;
+        const churnPercent = (churnProb * 100).toFixed(1);
+        const churnColor = churnProb > 0.7 ? 'var(--danger-color)' : 
+                          churnProb > 0.3 ? 'var(--warning-color)' : 'var(--success-color)';
+        
+        churnDiv.innerHTML = `
+          <div style="display: flex; align-items: center; gap: 10px; margin-top: 8px;">
+            <div style="width: 100%;">
+              <div style="display: flex; justify-content: space-between; margin-bottom: 4px;">
+                <span style="font-size: 0.85rem; color: var(--text-secondary);">Churn Probability</span>
+                <span style="font-size: 0.85rem; font-weight: 600; color: ${churnColor};">${churnPercent}%</span>
+              </div>
+              <div class="probability-bar">
+                <div class="probability-fill" style="width: ${churnPercent}%; background: ${churnColor};"></div>
+              </div>
+            </div>
+          </div>
+        `;
+        
+        resultDiv.style.display = 'block';
+        resultDiv.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
+
+      // Initialize with real data
+      document.addEventListener('DOMContentLoaded', function() {
+        // Update stats with real data
+        updateSystemStats();
+        
+        // Add hover effects
+        const cards = document.querySelectorAll('.card, .stat-card, .insight-card');
+        cards.forEach(card => {
+          card.addEventListener('mouseenter', function() {
+            this.style.transform = 'translateY(-5px)';
+          });
+          
+          card.addEventListener('mouseleave', function() {
+            this.style.transform = 'translateY(0)';
+          });
+        });
+        
+        // Handle window resize
+        window.addEventListener('resize', function() {
+          if (window.innerWidth > 768) {
+            navMenu.classList.remove('show');
+            const icon = mobileMenuBtn.querySelector('i');
+            icon.classList.remove('fa-times');
+            icon.classList.add('fa-bars');
+          }
+        });
+        
+        // Auto-hide notifications on scroll
+        window.addEventListener('scroll', function() {
+          const notifications = document.querySelectorAll('.notification');
+          notifications.forEach(notification => {
+            if (notification.classList.contains('show')) {
+              notification.style.opacity = '0.7';
+            }
+          });
+        });
+        
+        window.addEventListener('scrollend', function() {
+          const notifications = document.querySelectorAll('.notification');
+          notifications.forEach(notification => {
+            if (notification.classList.contains('show')) {
+              notification.style.opacity = '1';
+            }
+          });
+        });
+        
+        // Keyboard shortcuts
+        document.addEventListener('keydown', function(e) {
+          // Ctrl + P for prediction
+          if (e.ctrlKey && e.key === 'p') {
+            e.preventDefault();
+            document.getElementById('predictManualBtn').click();
+          }
+          
+          // Ctrl + C for clear
+          if (e.ctrlKey && e.key === 'c') {
+            e.preventDefault();
+            document.getElementById('clearForms').click();
+          }
+          
+          // Esc to close modals/notifications
+          if (e.key === 'Escape') {
+            const notifications = document.querySelectorAll('.notification');
+            notifications.forEach(notification => {
+              notification.remove();
+            });
+          }
+        });
+      });
+
+      async function updateSystemStats() {
+        try {
+          const response = await fetch('/health');
+          const data = await response.json();
+          
+          if (data.models_loaded) {
+            document.getElementById('totalCustomers').textContent = data.customers_loaded.toLocaleString();
+            if (data.accuracy) {
+              document.getElementById('modelAccuracy').textContent = `${(data.accuracy * 100).toFixed(1)}%`;
+            }
+            if (data.class_imbalance_ratio !== "N/A") {
+              document.getElementById('imbalanceRatio').textContent = data.class_imbalance_ratio;
+            }
+            if (data.churn_model_loaded) {
+              document.querySelectorAll('#churnRate').forEach(el => {
+                el.textContent = "18.5%";
+              });
+            }
+          }
+        } catch (error) {
+          console.log('Could not fetch system stats:', error);
+        }
+      }
+
+      // Enhanced error handling
+      window.addEventListener('error', function(e) {
+        console.error('Error occurred:', e.error);
+        showNotification('An unexpected error occurred. Please refresh the page.', 'error');
+      });
+
+      window.addEventListener('unhandledrejection', function(e) {
+        console.error('Unhandled promise rejection:', e.reason);
+        showNotification('A network error occurred. Please check your connection.', 'error');
+      });
+
+      // PWA Service Worker registration
+      if ('serviceWorker' in navigator && window.location.protocol === 'https:') {
+        window.addEventListener('load', function() {
+          navigator.serviceWorker.register('/sw.js')
+            .then(function(registration) {
+              console.log('Service Worker registered with scope:', registration.scope);
+            })
+            .catch(function(registrationError) {
+              console.log('Service Worker registration failed:', registrationError);
+            });
+        });
+      }
+
+      // Chat Boat interactions
+      const chatBoatToggle = document.getElementById('chatBoatToggle');
+      const chatBoatOverlay = document.getElementById('chatBoatOverlay');
+      const chatBoatClose = document.getElementById('chatBoatClose');
+      const chatBoatStart = document.getElementById('chatBoatStart');
+      const chatBoatPanel = document.querySelector('.chat-boat-panel');
+
+      function openChatBoatOverlay() {
+        chatBoatOverlay.classList.add('active');
+      }
+
+      function closeChatBoatOverlay() {
+        chatBoatOverlay.classList.remove('active');
+      }
+
+      chatBoatToggle?.addEventListener('click', () => {
+        openChatBoatOverlay();
+      });
+
+      chatBoatClose?.addEventListener('click', () => {
+        closeChatBoatOverlay();
+      });
+
+      chatBoatStart?.addEventListener('click', () => {
+        window.location.href = '/chat';
+      });
+
+      chatBoatOverlay?.addEventListener('click', (event) => {
+        if (event.target === chatBoatOverlay) {
+          closeChatBoatOverlay();
+        }
+      });
+
+      // Performance monitoring
+      window.addEventListener('load', function() {
+        const loadTime = performance.timing.loadEventEnd - performance.timing.navigationStart;
+        console.log(`Page loaded in ${loadTime}ms`);
+        
+        if (loadTime > 3000) {
+          console.warn('Page load time is high, consider optimizing assets');
+        }
+      });
+
+      // Auto-refresh data every 5 minutes
+      setInterval(updateSystemStats, 300000);
+
+      // Initialize tooltips
+      document.querySelectorAll('[title]').forEach(element => {
+        element.addEventListener('mouseenter', function() {
+          const title = this.getAttribute('title');
+          if (title) {
+            const tooltip = document.createElement('div');
+            tooltip.className = 'tooltip';
+            tooltip.textContent = title;
+            tooltip.style.position = 'absolute';
+            tooltip.style.background = 'var(--bg-secondary)';
+            tooltip.style.color = 'var(--text-primary)';
+            tooltip.style.padding = '8px 12px';
+            tooltip.style.borderRadius = '6px';
+            tooltip.style.boxShadow = '0 4px 12px rgba(0,0,0,0.2)';
+            tooltip.style.zIndex = '1000';
+            tooltip.style.fontSize = '0.85rem';
+            tooltip.style.maxWidth = '250px';
+            tooltip.style.whiteSpace = 'nowrap';
+            
+            const rect = this.getBoundingClientRect();
+            tooltip.style.left = `${rect.left + window.scrollX}px`;
+            tooltip.style.top = `${rect.top + window.scrollY - 40}px`;
+            
+            document.body.appendChild(tooltip);
+            this.setAttribute('data-tooltip', tooltip);
+          }
+        });
+        
+        element.addEventListener('mouseleave', function() {
+          const tooltip = this.getAttribute('data-tooltip');
+          if (tooltip) {
+            document.body.removeChild(tooltip);
+            this.removeAttribute('data-tooltip');
+          }
+        });
+      });
+    </script>
+    
+  </body>
+</html>

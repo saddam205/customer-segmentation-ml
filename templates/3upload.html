@@ -1,0 +1,780 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Upload Customer Dataset</title>
+    <style>
+        :root {
+            --bg-primary: #0b0f17;
+            --bg-secondary: #0f1724;
+            --bg-tertiary: #0d1422;
+            --text-primary: #e6edf3;
+            --text-secondary: #9fb1c7;
+            --text-tertiary: #6b7f9b;
+            --border-color: #1e2a3a;
+            --border-light: #2a3b53;
+            --accent-color: #3b82f6;
+            --accent-hover: #2563eb;
+            --pill-bg: #1a2642;
+            --pill-text: #cbd5e1;
+            --error-color: #ef4444;
+            --success-color: #10b981;
+        }
+
+        body {
+            margin: 0;
+            font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+        }
+
+        nav {
+            background-color: var(--bg-secondary);
+            border-bottom: 1px solid var(--border-color);
+            padding: 1rem 2rem;
+        }
+
+        nav ul {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+            display: flex;
+            gap: 2rem;
+        }
+
+        nav a {
+            color: var(--text-secondary);
+            text-decoration: none;
+            transition: color 0.3s;
+        }
+
+        nav a:hover, nav a.active {
+            color: var(--text-primary);
+        }
+
+        .upload-container {
+            max-width: 800px;
+            margin: 50px auto;
+            padding: 20px;
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        .upload-form {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+        
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        
+        .form-group label {
+            font-weight: bold;
+            color: var(--text-secondary);
+        }
+        
+        /* Style for all form inputs including SQL form */
+        .form-group input[type="file"],
+        .form-group input[type="text"],
+        .form-group input[type="password"],
+        .form-group select,
+        .form-group textarea {
+            padding: 10px;
+            background: var(--bg-tertiary);
+            color: var(--text-primary);
+            border: 1px solid var(--border-light);
+            border-radius: 12px;
+            outline: none;
+            transition: border-color 0.3s, box-shadow 0.3s;
+            width: 100%;
+            font-family: inherit;
+        }
+        
+        .form-group input[type="file"]:focus,
+        .form-group input[type="text"]:focus,
+        .form-group input[type="password"]:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            border-color: var(--accent-color);
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2);
+        }
+        
+        .form-group textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+        
+        .btn-upload {
+            background: var(--accent-color);
+            color: white;
+            padding: 12px 20px;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            transition: background-color 0.3s;
+        }
+        
+        .btn-upload:hover {
+            background: var(--accent-hover);
+        }
+        
+        .btn-secondary {
+            background: transparent;
+            border: 1px solid var(--border-light);
+            color: var(--text-secondary);
+            padding: 8px 16px;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .btn-secondary:hover {
+            background: var(--bg-tertiary);
+            color: var(--text-primary);
+        }
+        
+        .error-message {
+            color: var(--error-color);
+            background-color: rgba(239, 68, 68, 0.1);
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            border-left: 4px solid var(--error-color);
+        }
+        
+        .success-message {
+            color: var(--success-color);
+            background-color: rgba(16, 185, 129, 0.1);
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            border-left: 4px solid var(--success-color);
+        }
+        
+        .info-box {
+            background-color: rgba(59, 130, 246, 0.1);
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            border-left: 4px solid var(--accent-color);
+        }
+        .custom-alert.info {
+    background-color: var(--accent-color);
+}
+        .info-box h3 {
+            margin-top: 0;
+            color: var(--text-primary);
+        }
+        
+        .info-box h4 {
+            color: var(--text-secondary);
+            margin-bottom: 10px;
+        }
+        
+        .info-box ul {
+            color: var(--text-secondary);
+            padding-left: 20px;
+        }
+        
+        .info-box li {
+            margin-bottom: 8px;
+        }
+        
+        /* Table examples styling */
+        .table-examples {
+            background: var(--bg-tertiary);
+            border-radius: 8px;
+            padding: 15px;
+            margin-top: 10px;
+            border-left: 3px solid var(--accent-color);
+        }
+        
+        .table-examples h5 {
+            margin-top: 0;
+            color: var(--text-secondary);
+            font-size: 14px;
+        }
+        
+        .table-examples ul {
+            margin: 5px 0;
+            padding-left: 20px;
+        }
+        
+        .table-examples li {
+            font-family: monospace;
+            font-size: 13px;
+            color: var(--text-primary);
+            margin-bottom: 5px;
+        }
+
+        /* Custom alert styling */
+        .custom-alert {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 15px 20px;
+            border-radius: 8px;
+            color: white;
+            z-index: 1000;
+            font-weight: bold;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            animation: slideIn 0.3s ease;
+        }
+        
+        .custom-alert.success {
+            background-color: var(--success-color);
+        }
+        
+        .custom-alert.error {
+            background-color: var(--error-color);
+        }
+        
+        @keyframes slideIn {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+        
+        @keyframes slideOut {
+            from { transform: translateX(0); opacity: 1; }
+            to { transform: translateX(100%); opacity: 0; }
+        }
+    </style>
+</head>
+<body>
+    <nav>
+        <ul>
+            <li><a href="/">Home</a></li>
+            <li><a href="/upload-dataset" class="active">Upload Dataset</a></li>
+            <li><a href="/evaluation">Evaluation</a></li>
+        </ul>
+    </nav>
+    
+    <div class="upload-container">
+        <h1>Upload Customer Dataset</h1>
+        
+        {% if error %}
+        <div class="error-message">
+            {{ error }}
+        </div>
+        {% endif %}
+        
+        {% if success %}
+        <div class="success-message">
+            {{ success }}
+        </div>
+        {% endif %}
+        
+        <div class="info-box">
+            <h3>Dataset Requirements:</h3>
+            <ul>
+                <li>File format: CSV</li>
+                <li>Required columns: CUST_ID, BALANCE, PURCHASES, PAYMENTS</li>
+                <li>Maximum file size: 16MB</li>
+            </ul>
+        </div>
+        
+        <form class="upload-form" method="POST" enctype="multipart/form-data">
+            <div class="form-group">
+                <label for="dataset">Select CSV File:</label>
+                <input type="file" id="dataset" name="dataset" accept=".csv" required>
+            </div>
+            
+            <button type="submit" class="btn-upload">Upload and Process Dataset</button>
+        </form>
+        
+        <!-- SQL Database Upload Section -->
+        <div class="info-box">
+            <h3>SQL Database Upload:</h3>
+            <p>You can also upload data directly from a SQL database:</p>
+            <button id="show-sql-form" class="btn-secondary">Connect to SQL Database</button>
+        </div>
+
+        <!-- SQL Connection Form (hidden by default) -->
+        <div id="sql-connection-form" style="display: none; margin-top: 20px;">
+            <h3>SQL Database Connection</h3>
+            
+            <form id="sql-form" class="upload-form" method="POST" action="{{ url_for('upload_sql') }}" enctype="multipart/form-data">
+                <div class="form-group">
+                    <label for="db_type">Database Type:</label>
+                    <select id="db_type" name="db_type" required>
+                        <option value="">Select database type</option>
+                        <option value="mysql">MySQL</option>
+                        <option value="postgresql">PostgreSQL</option>
+                        <option value="sqlite">SQLite</option>
+                        <option value="mssql">Microsoft SQL Server</option>
+                        <option value="oracle">Oracle</option>
+                    </select>
+                </div>
+                
+                <div id="connection-fields">
+                    <div class="form-group">
+                        <label for="host">Host:</label>
+                        <input type="text" id="host" name="host" placeholder="localhost">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="port">Port:</label>
+                        <input type="text" id="port" name="port" placeholder="3306 for MySQL, 5432 for PostgreSQL">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="database">Database Name:</label>
+                        <input type="text" id="database" name="database" placeholder="your_database_name">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="username">Username:</label>
+                        <input type="text" id="username" name="username" placeholder="database_user">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="password">Password:</label>
+                        <input type="password" id="password" name="password" placeholder="database_password">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="table_name">Table Name:</label>
+                        <input type="text" id="table_name" name="table_name" required placeholder="e.g., customers, transactions">
+                        <!-- Table examples will be shown here when SQLite is selected -->
+                        <div id="sqlite-table-examples" class="table-examples" style="display: none;">
+                            <h5>Common SQLite Table Names:</h5>
+                            <ul>
+                                <li>customers</li>
+                                <li>transactions</li>
+                                <li>user_data</li>
+                                <li>customer_info</li>
+                                <li>sales_data</li>
+                            </ul>
+                            <p style="font-size: 12px; color: var(--text-tertiary); margin: 5px 0 0 0;">
+                                Tip: Upload your SQLite file first, then enter the table name that exists in the database.
+                            </p>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="sql_query">Custom SQL Query (Optional):</label>
+                        <textarea id="sql_query" name="sql_query" rows="4" placeholder="SELECT * FROM customers WHERE balance > 0"></textarea>
+                    </div>
+                </div>
+                
+                <div id="sqlite-fields" style="display: none;">
+                    <div class="form-group">
+                        <label for="sqlite_file">SQLite Database File:</label>
+                        <input type="file" id="sqlite_file" name="sqlite_file" accept=".db,.sqlite,.sqlite3">
+                        <div style="margin-top: 5px;">
+                            <button type="button" id="test-sqlite-btn" class="btn-secondary" style="font-size: 12px; padding: 5px 10px;">
+                                Test Connection
+                            </button>
+                            <span id="test-result" style="margin-left: 10px; font-size: 12px;"></span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div style="display: flex; gap: 10px; margin-top: 20px;">
+                    <button type="submit" class="btn-upload">Connect and Import Data</button>
+                    <button type="button" id="cancel-sql" class="btn-secondary">Cancel</button>
+                </div>
+            </form>
+            
+            <div class="info-box" style="margin-top: 20px;">
+                <h4>Quick Connection Examples:</h4>
+                <ul>
+                    <li><strong>MySQL:</strong> localhost:3306</li>
+                    <li><strong>PostgreSQL:</strong> localhost:5432</li>
+                    <li><strong>SQLite:</strong> Upload .db file directly</li>
+                    <li><strong>MS SQL Server:</strong> localhost:1433</li>
+                    <li><strong>Oracle:</strong> localhost:1521</li>
+                </ul>
+                <p style="margin-top: 10px; font-size: 14px; color: var(--text-secondary);">
+                    <strong>Note:</strong> For demonstration, you can use the form without real credentials to test with sample data.
+                </p>
+            </div>
+        </div>
+        
+        <div style="margin-top: 30px;">
+            <p>Don't have a dataset? Try our sample data:</p>
+            <button id="load-sample" class="btn-secondary">Load Sample Data</button>
+        </div>
+        
+        <div style="margin-top: 30px;">
+            <h3>What happens after upload?</h3>
+            <p>Your dataset will be processed to calculate RFM (Recency, Frequency, Monetary) metrics, 
+            then used to train a customer segmentation model. This may take a few moments depending on 
+            the size of your dataset.</p>
+        </div>
+    </div>
+
+    <script>
+        // Debug logging
+        console.log("📁 SQL upload script loaded");
+        
+        // Show/hide SQL connection form
+        document.getElementById('show-sql-form').addEventListener('click', function() {
+            console.log("📋 Showing SQL form");
+            document.getElementById('sql-connection-form').style.display = 'block';
+        });
+        
+        document.getElementById('cancel-sql').addEventListener('click', function() {
+            console.log("❌ Hiding SQL form");
+            document.getElementById('sql-connection-form').style.display = 'none';
+            document.getElementById('sql-form').reset();
+            // Reset table examples visibility
+            document.getElementById('sqlite-table-examples').style.display = 'none';
+        });
+        
+        // Toggle fields based on database type
+        document.getElementById('db_type').addEventListener('change', function() {
+            const dbType = this.value;
+            console.log(`📊 Database type changed to: ${dbType}`);
+            
+            const connectionFields = document.getElementById('connection-fields');
+            const sqliteFields = document.getElementById('sqlite-fields');
+            const sqliteTableExamples = document.getElementById('sqlite-table-examples');
+            
+            if (dbType === 'sqlite') {
+                connectionFields.style.display = 'none';
+                sqliteFields.style.display = 'block';
+                sqliteTableExamples.style.display = 'block';
+                console.log("📁 SQLite mode activated");
+            } else {
+                connectionFields.style.display = 'block';
+                sqliteFields.style.display = 'none';
+                sqliteTableExamples.style.display = 'none';
+                console.log(`🔗 ${dbType.toUpperCase()} mode activated`);
+            }
+        });
+        
+        // Function to show SQLite table examples
+        function showSqliteTableExamples() {
+            const examplesDiv = document.getElementById('sqlite-table-examples');
+            examplesDiv.innerHTML = `
+                <h5>Common SQLite Table Names:</h5>
+                <ul>
+                    <li>customers</li>
+                    <li>transactions</li>
+                    <li>user_data</li>
+                    <li>customer_info</li>
+                    <li>sales_data</li>
+                    <li>users</li>
+                    <li>orders</li>
+                    <li>purchases</li>
+                </ul>
+                <p style="font-size: 12px; color: var(--text-tertiary); margin: 5px 0 0 0;">
+                    💡 <strong>How to find table names in SQLite:</strong>
+                </p>
+                <ul style="font-size: 11px; color: var(--text-tertiary);">
+                    <li>Open your SQLite file with a database browser</li>
+                    <li>Look for tables with customer or transaction data</li>
+                    <li>Common table names include: customers, users, transactions</li>
+                </ul>
+            `;
+        }
+        
+        // Test SQLite connection
+        document.getElementById('test-sqlite-btn')?.addEventListener('click', function() {
+            console.log("🔍 Testing SQLite connection");
+            const fileInput = document.getElementById('sqlite_file');
+            const resultSpan = document.getElementById('test-result');
+            
+            if (!fileInput.files[0]) {
+                showAlert('error', 'Please select a SQLite file first.');
+                return;
+            }
+            
+            const formData = new FormData();
+            formData.append('sqlite_file', fileInput.files[0]);
+            
+            resultSpan.innerHTML = '<span style="color: #f59e0b;">Testing connection...</span>';
+            
+            fetch('/test-sqlite', {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => {
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}`);
+                }
+                return response.json();
+            })
+            .then(data => {
+                console.log("🔍 Test connection response:", data);
+                if (data.success) {
+                    resultSpan.innerHTML = `<span style="color: #10b981;">✅ Found ${data.tables?.length || 0} tables</span>`;
+                    
+                    // Show table info
+                    if (data.tables && data.tables.length > 0) {
+                        const tableNameInput = document.getElementById('table_name');
+                        const suggestedTables = data.tables.filter(name => 
+                            name.toLowerCase().includes('customer') || 
+                            name.toLowerCase().includes('user') ||
+                            name.toLowerCase().includes('transaction')
+                        );
+                        
+                        if (suggestedTables.length > 0) {
+                            tableNameInput.placeholder = `Try: ${suggestedTables[0]}`;
+                        }
+                        
+                        // Create table info display
+                        let tableInfoHTML = '<div id="table-info-display" style="margin-top: 10px; background: rgba(59,130,246,0.1); padding: 10px; border-radius: 8px;">';
+                        tableInfoHTML += '<strong>Available Tables:</strong><ul style="margin: 5px 0; padding-left: 20px;">';
+                        
+                        data.tables.forEach(table => {
+                            tableInfoHTML += `<li><strong>${table}</strong>`;
+                            if (data.table_info && data.table_info[table]) {
+                                tableInfoHTML += `<br><small>Columns: ${data.table_info[table].join(', ')}</small>`;
+                            }
+                            tableInfoHTML += '</li>';
+                        });
+                        
+                        tableInfoHTML += '</ul></div>';
+                        
+                        // Remove existing display
+                        const existing = document.getElementById('table-info-display');
+                        if (existing) existing.remove();
+                        
+                        // Add new display
+                        fileInput.parentNode.insertAdjacentHTML('afterend', tableInfoHTML);
+                    }
+                } else {
+                    resultSpan.innerHTML = `<span style="color: #ef4444;">❌ ${data.error || 'Connection failed'}</span>`;
+                }
+            })
+            .catch(error => {
+                console.error("❌ Test connection error:", error);
+                resultSpan.innerHTML = `<span style="color: #ef4444;">❌ Error: ${error.message}</span>`;
+            });
+        });
+        
+        // SQL form submission - SIMPLIFIED VERSION
+        document.getElementById('sql-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            console.log("✅ Form submit event triggered");
+            
+            const dbType = document.getElementById('db_type').value;
+            const tableName = document.getElementById('table_name').value;
+            
+            console.log(`📊 Database type: ${dbType}`);
+            console.log(`📊 Table name: ${tableName}`);
+            
+            // Validate SQLite file upload
+            if (dbType === 'sqlite') {
+                const sqliteFile = document.getElementById('sqlite_file').files[0];
+                console.log(`📊 SQLite file selected: ${sqliteFile ? sqliteFile.name : 'None'}`);
+                
+                if (!sqliteFile) {
+                    showAlert('error', 'Please select a SQLite file to upload.');
+                    return;
+                }
+                
+                // Check file extension
+                const validExtensions = ['.db', '.sqlite', '.sqlite3'];
+                const fileName = sqliteFile.name.toLowerCase();
+                const isValidExtension = validExtensions.some(ext => fileName.endsWith(ext));
+                
+                if (!isValidExtension) {
+                    showAlert('error', 'Please upload a valid SQLite file (.db, .sqlite, .sqlite3)');
+                    return;
+                }
+            }
+            
+            // Validate table name for non-SQLite databases
+            if (dbType !== 'sqlite' && !tableName) {
+                showAlert('error', 'Please enter a table name');
+                return;
+            }
+            
+            // Show loading state
+            const submitBtn = this.querySelector('.btn-upload');
+            const originalText = submitBtn.textContent;
+            submitBtn.textContent = 'Connecting to database...';
+            submitBtn.disabled = true;
+            submitBtn.style.opacity = '0.7';
+            
+            console.log("📤 Form is valid, submitting via traditional form...");
+            
+            // Create FormData object
+            const formData = new FormData(this);
+            
+            // Add demo flag for non-SQLite connections without credentials
+            if (dbType !== 'sqlite') {
+                // Check if we have minimal credentials for demo
+                const host = document.getElementById('host').value;
+                const username = document.getElementById('username').value;
+                
+                // If no real credentials, add demo flag
+                if (!host || !username) {
+                    formData.append('demo_mode', 'true');
+                    console.log("🔧 Using demo mode (no real credentials)");
+                }
+            }
+            
+            // Send the request
+            fetch('/upload-sql', {
+                method: 'POST',
+                body: formData
+            })
+            .then(async response => {
+                console.log(`📥 Response status: ${response.status}`);
+                const contentType = response.headers.get('content-type');
+                
+                // Always try to parse JSON first
+                try {
+                    const data = await response.json();
+                    
+                    if (!response.ok) {
+                        throw new Error(data.error || data.message || `HTTP ${response.status}`);
+                    }
+                    
+                    if (data.success) {
+                        showAlert('success', '✅ ' + data.message);
+                        
+                        // Show additional info if available
+                        if (data.note) {
+                            setTimeout(() => {
+                                showAlert('info', data.note);
+                            }, 1500);
+                        }
+                        
+                        // Redirect to home page after delay
+                        setTimeout(() => {
+                            window.location.href = '/';
+                        }, 3000);
+                    } else {
+                        showAlert('error', '❌ Error: ' + (data.error || data.message || 'Unknown error'));
+                    }
+                    
+                    return data;
+                    
+                } catch (jsonError) {
+                    // If JSON parsing fails, try to get text
+                    const text = await response.text();
+                    throw new Error(text || `HTTP ${response.status}`);
+                }
+            })
+            .catch(error => {
+                console.error("❌ Fetch error:", error);
+                showAlert('error', '❌ Error: ' + error.message);
+            })
+            .finally(() => {
+                // Reset button state
+                submitBtn.textContent = originalText;
+                submitBtn.disabled = false;
+                submitBtn.style.opacity = '1';
+            });
+        });
+        
+        // Load sample data
+        document.getElementById('load-sample').addEventListener('click', function() {
+            if (!confirm('Load sample dataset? This will replace any existing data.')) {
+                return;
+            }
+            
+            const btn = this;
+            const originalText = btn.textContent;
+            btn.textContent = 'Loading...';
+            btn.disabled = true;
+            
+            fetch('/load-sample-data', { 
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    showAlert('success', '✅ ' + data.message);
+                    setTimeout(() => {
+                        window.location.href = '/';
+                    }, 2000);
+                } else {
+                    showAlert('error', '❌ Error: ' + (data.error || data.message));
+                }
+            })
+            .catch(error => {
+                showAlert('error', '❌ Error loading sample data: ' + error.message);
+            })
+            .finally(() => {
+                btn.textContent = originalText;
+                btn.disabled = false;
+            });
+        });
+        
+        // Auto-populate port based on database type
+        document.getElementById('db_type').addEventListener('change', function() {
+            const portField = document.getElementById('port');
+            const dbType = this.value;
+            
+            const portMap = {
+                'mysql': '3306',
+                'postgresql': '5432',
+                'mssql': '1433',
+                'oracle': '1521'
+            };
+            
+            if (portMap[dbType]) {
+                portField.value = portMap[dbType];
+            } else if (dbType === 'sqlite') {
+                portField.value = '';
+            }
+        });
+        
+        // Show table name examples when SQLite file is selected
+        document.getElementById('sqlite_file')?.addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (file) {
+                const examplesDiv = document.getElementById('sqlite-table-examples');
+                examplesDiv.innerHTML = `
+                    <h5>📁 Selected file: ${file.name}</h5>
+                    <p style="font-size: 12px; color: var(--text-tertiary);">
+                        Common table names for customer data:
+                    </p>
+                    <ul>
+                        <li><strong>customers</strong> - Most common</li>
+                        <li><strong>users</strong> - User information</li>
+                        <li><strong>transactions</strong> - Purchase history</li>
+                        <li><strong>orders</strong> - Order records</li>
+                        <li><strong>customer_data</strong> - Customer details</li>
+                    </ul>
+                    <p style="font-size: 11px; color: var(--text-tertiary); margin: 5px 0 0 0;">
+                        💡 Try entering one of these table names above.
+                    </p>
+                `;
+            }
+        });
+        
+        // Helper function to show alerts
+        function showAlert(type, message) {
+            // Remove any existing alerts
+            const existingAlert = document.querySelector('.custom-alert');
+            if (existingAlert) {
+                existingAlert.remove();
+            }
+            
+            const alertDiv = document.createElement('div');
+            alertDiv.className = `custom-alert ${type}`;
+            alertDiv.textContent = message;
+            document.body.appendChild(alertDiv);
+            
+            // Remove after 5 seconds
+            setTimeout(() => {
+                if (alertDiv.parentNode) {
+                    alertDiv.style.animation = 'slideOut 0.3s ease';
+                    setTimeout(() => alertDiv.remove(), 300);
+                }
+            }, 5000);
+        }
+    </script>
+</body>
+</html>

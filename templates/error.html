@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Error - Customer Segmentation</title>
+    <style>
+        :root {
+            --bg-primary: #0b0f17;
+            --bg-secondary: #0f1724;
+            --text-primary: #e6edf3;
+            --text-secondary: #9fb1c7;
+            --accent-color: #3b82f6;
+            --error-color: #ef4444;
+        }
+        
+        body {
+            margin: 0;
+            font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .error-container {
+            background: var(--bg-secondary);
+            border-radius: 16px;
+            padding: 2rem;
+            max-width: 600px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            text-align: center;
+        }
+        
+        h1 {
+            color: var(--error-color);
+            margin-bottom: 1rem;
+        }
+        
+        .error-message {
+            color: var(--text-secondary);
+            margin-bottom: 2rem;
+            line-height: 1.6;
+        }
+        
+        .solutions {
+            text-align: left;
+            background: rgba(239, 68, 68, 0.1);
+            padding: 1rem;
+            border-radius: 8px;
+            margin-bottom: 2rem;
+            border-left: 4px solid var(--error-color);
+        }
+        
+        .solutions ul {
+            margin: 0.5rem 0;
+            padding-left: 1.5rem;
+        }
+        
+        .solutions li {
+            margin-bottom: 0.5rem;
+        }
+        
+        .button-group {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+        }
+        
+        .btn {
+            padding: 0.75rem 1.5rem;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: 600;
+            transition: all 0.3s;
+            border: none;
+            cursor: pointer;
+        }
+        
+        .btn-primary {
+            background: var(--accent-color);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background: #2563eb;
+        }
+        
+        .btn-secondary {
+            background: transparent;
+            border: 1px solid var(--text-secondary);
+            color: var(--text-secondary);
+        }
+        
+        .btn-secondary:hover {
+            background: rgba(159, 177, 199, 0.1);
+            color: var(--text-primary);
+        }
+    </style>
+</head>
+<body>
+    <div class="error-container">
+        <h1>Error</h1>
+        <div class="error-message">
+            {{ message }}
+        </div>
+        
+        <div class="solutions">
+            <h3>Please try the following:</h3>
+            <ul>
+                <li>Ensure all model files are in the artifacts folder</li>
+                <li>Check that the server has read permissions</li>
+                <li>Try reloading the models using the admin functions</li>
+                <li>Upload a dataset first if no sample data exists</li>
+            </ul>
+        </div>
+        
+        <div class="button-group">
+            <a href="/" class="btn btn-primary">Return to Home</a>
+            <button onclick="reloadModels()" class="btn btn-secondary">Reload Models</button>
+        </div>
+    </div>
+
+    <script>
+        function reloadModels() {
+            fetch('/reload', { method: 'POST' })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        alert('Models reloaded successfully!');
+                        window.location.reload();
+                    } else {
+                        alert('Error: ' + data.error);
+                    }
+                })
+                .catch(error => {
+                    alert('Error reloading models');
+                });
+        }
+    </script>
+</body>
+</html>

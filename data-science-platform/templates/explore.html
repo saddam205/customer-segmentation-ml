@@ -1,0 +1,137 @@
+{% extends "base.html" %}
+
+{% block title %}Explore Dataset{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-12">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2><i class="fas fa-search"></i> Explore Dataset</h2>
+            <a href="{{ url_for('dashboard') }}" class="btn btn-outline-secondary">
+                <i class="fas fa-arrow-left"></i> Back to Dashboard
+            </a>
+        </div>
+        
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5 class="mb-0">Dataset Information</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <p><strong>File Name:</strong> {{ dataset.original_name }}</p>
+                        <p><strong>Uploaded:</strong> {{ dataset.uploaded_at.strftime('%Y-%m-%d %H:%M') }}</p>
+                        <p><strong>Description:</strong> {{ dataset.description or 'No description' }}</p>
+                    </div>
+                    <div class="col-md-6">
+                        <p><strong>Rows:</strong> {{ dataset.rows }}</p>
+                        <p><strong>Columns:</strong> {{ dataset.columns }}</p>
+                        <p><strong>Size:</strong> Calculating...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="row">
+            <div class="col-md-4">
+                <div class="card">
+                    <div class="card-header">
+                        <h6 class="mb-0">Quick Actions</h6>
+                    </div>
+                    <div class="card-body">
+                        <a href="{{ url_for('visualize_dataset', dataset_id=dataset.id) }}" class="btn btn-info w-100 mb-2">
+                            <i class="fas fa-chart-bar"></i> Visualize Data
+                        </a>
+                        <a href="{{ url_for('preprocess_dataset', dataset_id=dataset.id) }}" class="btn btn-warning w-100 mb-2">
+                            <i class="fas fa-cogs"></i> Preprocess Data
+                        </a>
+                        <a href="{{ url_for('train_model', dataset_id=dataset.id) }}" class="btn btn-success w-100 mb-2">
+                            <i class="fas fa-robot"></i> Train Model
+                        </a>
+                    </div>
+                </div>
+                
+                <div class="card mt-4">
+                    <div class="card-header">
+                        <h6 class="mb-0">Data Types</h6>
+                    </div>
+                    <div class="card-body">
+                        <ul class="list-group list-group-flush">
+                            {% for col, dtype in data_types.items() %}
+                            <li class="list-group-item d-flex justify-content-between">
+                                <span>{{ col }}</span>
+                                <span class="badge bg-secondary">{{ dtype }}</span>
+                            </li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-8">
+                <div class="card">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <h6 class="mb-0">Data Preview (First 10 rows)</h6>
+                        <button class="btn btn-sm btn-outline-primary" id="preview-toggle">
+                            <i class="fas fa-eye-slash"></i> Hide Preview
+                        </button>
+                    </div>
+                    <div class="card-body" id="preview-table">
+                        {{ preview|safe }}
+                    </div>
+                </div>
+                
+                <div class="card mt-4">
+                    <div class="card-header">
+                        <h6 class="mb-0">Missing Values</h6>
+                    </div>
+                    <div class="card-body">
+                        <table class="table table-sm">
+                            <thead>
+                                <tr>
+                                    <th>Column</th>
+                                    <th>Missing Values</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for col, count in missing_values.items() %}
+                                <tr>
+                                    <td>{{ col }}</td>
+                                    <td>
+                                        <span class="badge {{ 'bg-danger' if count > 0 else 'bg-success' }}">
+                                            {{ count }}
+                                        </span>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                
+                <div class="card mt-4">
+                    <div class="card-header">
+                        <h6 class="mb-0">Statistical Summary</h6>
+                    </div>
+                    <div class="card-body preview-table">
+                        {{ stats|safe }}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    // Preview toggle functionality
+    document.getElementById('preview-toggle').addEventListener('click', function() {
+        const previewTable = document.getElementById('preview-table');
+        previewTable.classList.toggle('d-none');
+        this.innerHTML = previewTable.classList.contains('d-none') 
+            ? '<i class="fas fa-eye"></i> Show Preview' 
+            : '<i class="fas fa-eye-slash"></i> Hide Preview';
+    });
+</script>
+{% endblock %}

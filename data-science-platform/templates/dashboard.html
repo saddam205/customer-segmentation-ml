@@ -1,0 +1,119 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-md-12">
+        <h2><i class="fas fa-tachometer-alt"></i> Dashboard</h2>
+        <p class="text-muted">Welcome back, {{ current_user.username }}!</p>
+    </div>
+</div>
+
+<div class="row mb-4">
+    <div class="col-md-6">
+        <div class="card text-white bg-primary">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h5 class="card-title">Datasets</h5>
+                        <h2 class="display-4">{{ datasets }}</h2>
+                    </div>
+                    <div>
+                        <i class="fas fa-database fa-4x"></i>
+                    </div>
+                </div>
+                <a href="{{ url_for('upload_dataset') }}" class="text-white">
+                    <i class="fas fa-plus"></i> Upload New Dataset
+                </a>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-6">
+        <div class="card text-white bg-success">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h5 class="card-title">Models</h5>
+                        <h2 class="display-4">{{ models }}</h2>
+                    </div>
+                    <div>
+                        <i class="fas fa-robot fa-4x"></i>
+                    </div>
+                </div>
+                <a href="{{ url_for('models') }}" class="text-white">
+                    <i class="fas fa-eye"></i> View All Models
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">Quick Actions</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-3 mb-3">
+                        <a href="{{ url_for('upload_dataset') }}" class="btn btn-outline-primary btn-lg w-100">
+                            <i class="fas fa-upload fa-2x mb-2"></i><br>
+                            Upload Data
+                        </a>
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <a href="{{ url_for('models') }}" class="btn btn-outline-success btn-lg w-100">
+                            <i class="fas fa-robot fa-2x mb-2"></i><br>
+                            Train Model
+                        </a>
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <a href="{{ url_for('api_datasets') }}" class="btn btn-outline-info btn-lg w-100">
+                            <i class="fas fa-code fa-2x mb-2"></i><br>
+                            API Explorer
+                        </a>
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <a href="{{ url_for('logout') }}" class="btn btn-outline-danger btn-lg w-100">
+                            <i class="fas fa-sign-out-alt fa-2x mb-2"></i><br>
+                            Logout
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">Getting Started</h5>
+            </div>
+            <div class="card-body">
+                <ol>
+                    <li class="mb-2">
+                        <strong>Upload your dataset</strong> - Click "Upload Dataset" to add CSV, Excel, or JSON files
+                    </li>
+                    <li class="mb-2">
+                        <strong>Explore and preprocess</strong> - Clean and prepare your data for analysis
+                    </li>
+                    <li class="mb-2">
+                        <strong>Train models</strong> - Choose from classification, regression, or clustering algorithms
+                    </li>
+                    <li class="mb-2">
+                        <strong>Make predictions</strong> - Use your trained models to make real-time predictions
+                    </li>
+                    <li>
+                        <strong>Use the API</strong> - Integrate with other applications using our RESTful API
+                    </li>
+                </ol>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

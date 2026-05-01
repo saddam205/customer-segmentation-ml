@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VulnScanner | Security Dashboard</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
+    <style>
+        body { background-color: #0d1117; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        .hero-section { background: linear-gradient(45deg, #161b22, #0d1117); border-bottom: 1px solid #30363d; padding: 60px 0; }
+        .card { background-color: #161b22; border: 1px solid #30363d; border-radius: 12px; transition: transform 0.2s; }
+        .card:hover { transform: translateY(-5px); border-color: #58a6ff; }
+        .scan-input { background-color: #0d1117; border: 1px solid #30363d; color: #fff; }
+        .scan-input:focus { background-color: #0d1117; color: #fff; border-color: #58a6ff; box-shadow: none; }
+        .history-item:hover { background-color: #1c2128; cursor: pointer; }
+        .alert-floating { position: fixed; top: 20px; right: 20px; z-index: 1050; min-width: 300px; }
+    </style>
+</head>
+<body>
+
+    <div class="alert-floating">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% if messages %}
+            {% for category, message in messages %}
+              <div class="alert alert-{{ category }} alert-dismissible fade show shadow" role="alert">
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+              </div>
+            {% endfor %}
+          {% endif %}
+        {% endwith %}
+    </div>
+
+    <nav class="navbar navbar-expand-lg border-bottom border-secondary-subtle">
+        <div class="container">
+            <a class="navbar-brand fw-bold text-success" href="/"><i class="bi bi-shield-lock-fill"></i> VulnScanner</a>
+            <div class="d-flex align-items-center gap-3">
+                <a href="/wifi-scan" class="btn btn-sm btn-outline-info"><i class="bi bi-wifi"></i> Wi-Fi Scan</a>
+                <span class="badge bg-danger rounded-pill"><i class="bi bi-lock-fill"></i> HTTPS Mode</span>
+            </div>
+        </div>
+    </nav>
+
+    <div class="hero-section text-center">
+        <div class="container">
+            <h1 class="display-5 fw-bold mb-3 text-white">Target Reconnaissance</h1>
+            <p class="lead text-secondary mb-4">Identify vulnerabilities, misconfigurations, and sensitive leaks over encrypted channels.</p>
+            <div class="row justify-content-center">
+                <div class="col-md-8 col-lg-6">
+                    <form action="/scan" method="POST" class="input-group input-group-lg shadow-sm">
+                        <input type="url" name="url" class="form-control scan-input" placeholder="https://example.com" required>
+                        <button class="btn btn-success" type="submit">Launch Scan</button>
+                    </form>
+                    <div class="mt-2 small text-muted text-start">
+                        <i class="bi bi-info-circle"></i> Private IP ranges and localhost are blocked for security.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="container py-5">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h3 class="h5 mb-0 text-light"><i class="bi bi-clock-history text-success"></i> Recent Scans</h3>
+            <form action="/clear" method="POST">
+                <button type="submit" class="btn btn-sm btn-outline-danger" onclick="return confirm('Purge all scan logs?')">Purge Logs</button>
+            </form>
+        </div>
+
+        <div class="row g-4">
+            {% if not websites %}
+            <div class="col-12 text-center py-5">
+                <i class="bi bi-search text-secondary display-1"></i>
+                <p class="text-secondary mt-3">No scan history found. Start your first reconnaissance above.</p>
+            </div>
+            {% endif %}
+            
+            {% for site in websites %}
+            <div class="col-12 col-md-6 col-lg-4">
+                <div class="card h-100 history-item" onclick="window.location='/results/{{ site[0] }}'">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-start mb-2">
+                            <span class="badge bg-dark border border-secondary text-secondary">ID: #{{ site[0] }}</span>
+                            <small class="text-muted">{{ site[2] }}</small>
+                        </div>
+                        <h6 class="text-truncate mb-1 text-light">{{ site[4] or "Untitled Target" }}</h6>
+                        <p class="small text-info text-truncate mb-0">{{ site[1] }}</p>
+                    </div>
+                    <div class="card-footer bg-transparent border-secondary-subtle">
+                         <span class="text-{% if site[3] == 200 %}success{% else %}warning{% endif %} small">
+                            Status: {{ site[3] }}
+                         </span>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

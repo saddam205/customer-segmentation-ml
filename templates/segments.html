@@ -1,0 +1,780 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Customer Segments Analysis - RFM Segmentation</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --primary-color: #4361ee;
+            --secondary-color: #3a0ca3;
+            --accent-color: #7209b7;
+            --success-color: #4cc9f0;
+            --light-color: #f8f9fa;
+            --dark-color: #212529;
+            --warning-color: #f72585;
+            --bg-color: #f8f9fa;
+            --card-bg: #ffffff;
+            --text-color: #333333;
+            --border-color: #dee2e6;
+        }
+
+        [data-theme="dark"] {
+            --primary-color: #5a7aff;
+            --secondary-color: #7c3aed;
+            --accent-color: #9333ea;
+            --success-color: #60d9f0;
+            --light-color: #1a1a1a;
+            --dark-color: #f8f9fa;
+            --warning-color: #f9358d;
+            --bg-color: #121212;
+            --card-bg: #1e1e1e;
+            --text-color: #e9ecef;
+            --border-color: #2d2d2d;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+            color: var(--text-color);
+            padding-top: 20px;
+            transition: all 0.3s ease;
+        }
+
+        .navbar {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        .card {
+            border-radius: 12px;
+            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.08);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            margin-bottom: 25px;
+            border: none;
+            background-color: var(--card-bg);
+            color: var(--text-color);
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 20px rgba(0, 0, 0, 0.15);
+        }
+
+        .card-header {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            border-radius: 12px 12px 0 0 !important;
+            font-weight: 600;
+            padding: 15px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .section-title {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--secondary-color);
+            margin: 30px 0 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid var(--primary-color);
+            display: flex;
+            align-items: center;
+        }
+
+        .plot-container {
+            background: var(--card-bg);
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.05);
+            height: 500px;
+            border: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .plot-image-container {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 400px;
+            overflow: hidden;
+        }
+
+        .plot-image {
+            max-width: 100%;
+            max-height: 100%;
+            border-radius: 8px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            object-fit: contain;
+        }
+
+        .plot-details {
+            background-color: var(--card-bg);
+            border-radius: 8px;
+            padding: 15px;
+            margin-top: 15px;
+            border-left: 4px solid var(--accent-color);
+        }
+
+        .plot-details h5 {
+            color: var(--accent-color);
+            margin-bottom: 10px;
+        }
+
+        .real-world-usage {
+            background-color: var(--card-bg);
+            border-radius: 8px;
+            padding: 15px;
+            margin-top: 15px;
+            border-left: 4px solid var(--warning-color);
+        }
+
+        .real-world-usage h5 {
+            color: var(--warning-color);
+            margin-bottom: 10px;
+        }
+
+        .theme-toggle {
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .theme-toggle:hover {
+            transform: scale(1.1);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            border: none;
+            border-radius: 8px;
+            padding: 10px 20px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);
+        }
+
+        .segment-info-card {
+            text-align: center;
+            padding: 20px;
+            height: 100%;
+        }
+
+        .segment-value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--primary-color);
+            margin-bottom: 10px;
+        }
+
+        .segment-label {
+            font-size: 1rem;
+            color: var(--text-color);
+            font-weight: 500;
+            opacity: 0.8;
+        }
+
+        .tabs {
+            display: flex;
+            border-bottom: 1px solid var(--border-color);
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .tab {
+            padding: 10px 20px;
+            cursor: pointer;
+            border-bottom: 3px solid transparent;
+            transition: all 0.3s ease;
+            color: var(--text-color);
+        }
+
+        .tab.active {
+            border-bottom: 3px solid var(--primary-color);
+            color: var(--primary-color);
+            font-weight: 600;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        @media (max-width: 768px) {
+            .plot-container {
+                height: 400px;
+            }
+            
+            .plot-image-container {
+                min-height: 300px;
+            }
+        }
+
+        @media (max-width: 576px) {
+            .plot-container {
+                height: 350px;
+            }
+            
+            .plot-image-container {
+                min-height: 250px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Navigation -->
+
+        
+        <nav class="navbar navbar-expand-lg navbar-dark rounded-3 mb-4">
+            <div class="container-fluid">
+                <a class="navbar-brand fw-bold" href="#">
+                    <i class="bi bi-graph-up"></i> RFM Segmentation Analyzer
+                </a>
+                <div class="d-flex align-items-center">
+                    <button class="theme-toggle me-3" id="themeToggle">
+                        <i class="bi bi-moon-fill" id="themeIcon"></i>
+                    </button>
+                    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                        <span class="navbar-toggler-icon"></span>
+                    </button>
+                </div>
+                <div class="collapse navbar-collapse" id="navbarNav">
+                    <ul class="navbar-nav ms-auto">
+                        <li class="nav-item">
+                            <a class="nav-link" href="/">Home</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="/evaluation">Evaluation</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link active" href="/segments">Segments</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="/export">Export</a>
+                        </li>
+                        {% if current_user.is_authenticated %}
+                        <li class="nav-item">
+                            <a class="nav-link" href="/admin_dashboard.html">
+                                <i class="bi bi-speedometer2"></i> Admin
+                            </a>
+                        </li>
+                        {% endif %}
+                    </ul>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Header -->
+        <div class="row mb-4">
+            <div class="col-12 text-center">
+                <h1 class="display-4 fw-bold text-primary">Customer Segments Analysis</h1>
+                <p class="lead">Comprehensive visualization of customer segments and their characteristics</p>
+                <div class="mt-3">
+                    <span class="badge bg-primary me-2">Total Customers: {{ rfm_count }}</span>
+                    <span class="badge bg-success">Segments: {{ class_distribution|length }}</span>
+                    <span class="badge bg-info">Model Version: 1.0</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Segment Overview -->
+        <h2 class="section-title"><i class="bi bi-people"></i> Segment Overview</h2>
+        <div class="row">
+            {% if class_distribution %}
+                {% for segment, data in class_distribution.items() %}
+                <div class="col-md-3 col-6 mb-3">
+                    <div class="card segment-info-card">
+                        <div class="segment-value">{{ data.count }}</div>
+                        <div class="segment-label">{{ segment }}</div>
+                        <div class="mt-2">
+                            <span class="badge bg-secondary">{{ data.percentage }}%</span>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            {% else %}
+                <div class="col-12">
+                    <div class="alert alert-warning">
+                        <i class="bi bi-exclamation-triangle"></i> No segment data available. Please ensure models are loaded.
+                    </div>
+                </div>
+            {% endif %}
+        </div>
+
+        <!-- Tabs for different visualization categories -->
+        <div class="tabs">
+            <div class="tab active" data-tab="segment-distribution">Segment Distribution</div>
+            <div class="tab" data-tab="feature-analysis">Feature Analysis</div>
+            <div class="tab" data-tab="model-performance">Model Performance</div>
+            <div class="tab" data-tab="advanced-analytics">Advanced Analytics</div>
+        </div>
+
+        <!-- Segment Distribution Tab -->
+        <div class="tab-content active" id="segment-distribution">
+            <h2 class="section-title"><i class="bi bi-pie-chart"></i> Segment Distribution</h2>
+
+            <div class="row">
+                <!-- Class Distribution -->
+                <div class="col-md-12">
+                    <div class="card">
+                        <div class="card-header">
+                            Customer Segment Distribution
+                            <button class="btn btn-sm btn-light download-btn" data-plot="class_distribution">
+                                <i class="bi bi-download"></i> Download
+                            </button>
+                        </div>
+                        <div class="card-body">
+                            <div class="plot-container">
+                                <div class="plot-image-container">
+                                    {% if plots_exist.class_distribution %}
+                                        <img src="{{ url_for('static', filename='class_distribution.png') }}?v={{ range(1, 100000) | random }}" 
+                                             alt="Class Distribution" class="plot-image">
+                                    {% else %}
+                                        <div class="text-center text-muted">
+                                            <i class="bi bi-image display-1"></i>
+                                            <p>Class distribution plot not available</p>
+                                        </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            
+                            <div class="plot-details">
+                                <h5><i class="bi bi-info-circle"></i> About Segment Distribution</h5>
+                                <p>This visualization shows how customers are distributed across different segments. A balanced distribution indicates a healthy customer base, while imbalanced distribution may require special handling in modeling.</p>
+                                <ul>
+                                    <li><strong>Bar Chart:</strong> Shows absolute counts for each segment</li>
+                                    <li><strong>Pie Chart:</strong> Shows percentage distribution across segments</li>
+                                    <li><strong>Imbalance Ratio:</strong> {{ class_imbalance_metrics.get('imbalance_ratio', 'N/A') }} - {{ class_imbalance_metrics.get('imbalance_severity', 'Unknown') }}</li>
+                                </ul>
+                            </div>
+                            
+                            <div class="real-world-usage">
+                                <h5><i class="bi bi-briefcase"></i> Business Applications</h5>
+                                <ul>
+                                    <li><strong>Resource Allocation:</strong> Distribute marketing resources according to segment sizes</li>
+                                    <li><strong>Strategy Planning:</strong> Develop segment-specific strategies based on population size</li>
+                                    <li><strong>Performance Benchmarking:</strong> Set realistic expectations for segment-based campaigns</li>
+                                    <li><strong>Customer Health:</strong> Monitor changes in segment distribution over time</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Feature Analysis Tab -->
+        <div class="tab-content" id="feature-analysis">
+            <h2 class="section-title"><i class="bi bi-bar-chart"></i> Feature Analysis</h2>
+
+            <div class="row">
+                <!-- Feature Distributions -->
+                <div class="col-md-12">
+                    <div class="card">
+                        <div class="card-header">
+                            RFM Feature Distributions
+                            <button class="btn btn-sm btn-light download-btn" data-plot="feature_distributions">
+                                <i class="bi bi-download"></i> Download
+                            </button>
+                        </div>
+                        <div class="card-body">
+                            <div class="plot-container">
+                                <div class="plot-image-container">
+                                    {% if plots_exist.feature_distributions %}
+                                        <img src="{{ url_for('static', filename='feature_distributions.png') }}?v={{ range(1, 100000) | random }}" 
+                                             alt="Feature Distributions" class="plot-image">
+                                    {% else %}
+                                        <div class="text-center text-muted">
+                                            <i class="bi bi-image display-1"></i>
+                                            <p>Feature distributions plot not available</p>
+                                        </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            
+                            <div class="plot-details">
+                                <h5><i class="bi bi-info-circle"></i> About Feature Distributions</h5>
+                                <p>These histograms show the distribution of Recency, Frequency, and Monetary values across your customer base, helping identify data patterns and outliers.</p>
+                                <ul>
+                                    <li><strong>Recency:</strong> How recently a customer made a purchase (lower = more recent)</li>
+                                    <li><strong>Frequency:</strong> How often a customer purchases (higher = more frequent)</li>
+                                    <li><strong>Monetary:</strong> How much a customer spends (higher = more valuable)</li>
+                                    <li>Helps identify data skewness, outliers, and natural breaks for segmentation</li>
+                                </ul>
+                            </div>
+                            
+                            <div class="real-world-usage">
+                                <h5><i class="bi bi-briefcase"></i> Business Applications</h5>
+                                <ul>
+                                    <li><strong>Customer Insight:</strong> Understand typical customer behavior patterns</li>
+                                    <li><strong>Segmentation Strategy:</strong> Identify natural breaks in customer behavior for segmentation</li>
+                                    <li><strong>Data Quality:</strong> Detect outliers and data quality issues</li>
+                                    <li><strong>Campaign Targeting:</strong> Design campaigns based on customer behavior patterns</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Model Performance Tab -->
+        <div class="tab-content" id="model-performance">
+            <h2 class="section-title"><i class="bi bi-graph-up"></i> Model Performance</h2>
+
+            <div class="row">
+                <!-- Confusion Matrix -->
+                <div class="col-md-6">
+                    <div class="card">
+                        <div class="card-header">
+                            Confusion Matrix
+                            <button class="btn btn-sm btn-light download-btn" data-plot="confusion_matrix">
+                                <i class="bi bi-download"></i> Download
+                            </button>
+                        </div>
+                        <div class="card-body">
+                            <div class="plot-container">
+                                <div class="plot-image-container">
+                                    {% if plots_exist.confusion_matrix %}
+                                        <img src="{{ url_for('static', filename='confusion_matrix.png') }}?v={{ range(1, 100000) | random }}" 
+                                             alt="Confusion Matrix" class="plot-image">
+                                    {% else %}
+                                        <div class="text-center text-muted">
+                                            <i class="bi bi-image display-1"></i>
+                                            <p>Confusion matrix not available</p>
+                                        </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            
+                            <div class="plot-details">
+                                <h5><i class="bi bi-info-circle"></i> About Confusion Matrix</h5>
+                                <p>A confusion matrix shows how well your classification model performs by comparing actual vs predicted classes across all segments.</p>
+                                <ul>
+                                    <li><strong>Diagonal elements:</strong> Show correct classifications</li>
+                                    <li><strong>Off-diagonal elements:</strong> Show misclassifications between segments</li>
+                                    <li>Helps identify which segments are frequently confused with each other</li>
+                                    <li><strong>Model Accuracy:</strong> {{ "%.2f"|format(accuracy * 100) if accuracy else "N/A" }}%</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ROC Curve -->
+                <div class="col-md-6">
+                    <div class="card">
+                        <div class="card-header">
+                            ROC Curve
+                            <button class="btn btn-sm btn-light download-btn" data-plot="roc_curve">
+                                <i class="bi bi-download"></i> Download
+                            </button>
+                        </div>
+                        <div class="card-body">
+                            <div class="plot-container">
+                                <div class="plot-image-container">
+                                    {% if plots_exist.roc_curve %}
+                                        <img src="{{ url_for('static', filename='roc_curve.png') }}?v={{ range(1, 100000) | random }}" 
+                                             alt="ROC Curve" class="plot-image">
+                                    {% else %}
+                                        <div class="text-center text-muted">
+                                            <i class="bi bi-image display-1"></i>
+                                            <p>ROC curve not available</p>
+                                        </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            
+                            <div class="plot-details">
+                                <h5><i class="bi bi-info-circle"></i> About ROC Curve</h5>
+                                <p>The Receiver Operating Characteristic (ROC) curve shows the trade-off between true positive rate and false positive rate at different classification thresholds for multi-class segmentation.</p>
+                                <ul>
+                                    <li><strong>Area Under Curve (AUC):</strong> Closer to 1.0 indicates better performance</li>
+                                    <li><strong>Diagonal line:</strong> Represents random guessing (AUC = 0.5)</li>
+                                    <li><strong>Curve position:</strong> Closer to top-left corner indicates better model</li>
+                                    <li>Shows performance for each individual segment</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Classification Report -->
+                <div class="col-md-12">
+                    <div class="card">
+                        <div class="card-header">
+                            Classification Report
+                            <button class="btn btn-sm btn-light download-btn" data-plot="classification_report">
+                                <i class="bi bi-download"></i> Download
+                            </button>
+                        </div>
+                        <div class="card-body">
+                            <div class="plot-container">
+                                <div class="plot-image-container">
+                                    {% if plots_exist.classification_report %}
+                                        <img src="{{ url_for('static', filename='classification_report.png') }}?v={{ range(1, 100000) | random }}" 
+                                             alt="Classification Report" class="plot-image">
+                                    {% else %}
+                                        <div class="text-center text-muted">
+                                            <i class="bi bi-image display-1"></i>
+                                            <p>Classification report not available</p>
+                                        </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            
+                            <div class="plot-details">
+                                <h5><i class="bi bi-info-circle"></i> About Classification Report</h5>
+                                <p>This visualization shows precision, recall, and F1-score metrics for each customer segment, providing detailed performance analysis.</p>
+                                <ul>
+                                    <li><strong>Precision:</strong> How many predicted segments were correct (avoid false positives)</li>
+                                    <li><strong>Recall:</strong> How many actual segments were identified (avoid false negatives)</li>
+                                    <li><strong>F1-Score:</strong> Harmonic mean of precision and recall</li>
+                                    <li>Helps identify which segments are well-classified vs problematic</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Advanced Analytics Tab -->
+        <div class="tab-content" id="advanced-analytics">
+            <h2 class="section-title"><i class="bi bi-diagram-3"></i> Advanced Analytics</h2>
+
+            <div class="row">
+                <!-- PCA Visualization -->
+                <div class="col-md-6">
+                    <div class="card">
+                        <div class="card-header">
+                            PCA Visualization
+                            <button class="btn btn-sm btn-light download-btn" data-plot="pca_visualization">
+                                <i class="bi bi-download"></i> Download
+                            </button>
+                        </div>
+                        <div class="card-body">
+                            <div class="plot-container">
+                                <div class="plot-image-container">
+                                    {% if plots_exist.pca_visualization %}
+                                        <img src="{{ url_for('static', filename='pca_visualization.png') }}?v={{ range(1, 100000) | random }}" 
+                                             alt="PCA Visualization" class="plot-image">
+                                    {% else %}
+                                        <div class="text-center text-muted">
+                                            <i class="bi bi-image display-1"></i>
+                                            <p>PCA visualization not available</p>
+                                        </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            
+                            <div class="plot-details">
+                                <h5><i class="bi bi-info-circle"></i> About PCA Visualization</h5>
+                                <p>Principal Component Analysis (PCA) reduces the dimensionality of RFM features while preserving the maximum variance, allowing visualization of segment separation in 2D space.</p>
+                                <ul>
+                                    <li><strong>Principal Components:</strong> Linear combinations of original features</li>
+                                    <li><strong>Cluster Separation:</strong> Well-separated clusters indicate good segmentation</li>
+                                    <li><strong>Explained Variance:</strong> {{ "%.1f"|format(pca_explained_variance * 100) if pca_explained_variance else "N/A" }}% of variance explained</li>
+                                    <li>Helps validate the natural grouping of customers</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Actual vs Predicted -->
+                <div class="col-md-6">
+                    <div class="card">
+                        <div class="card-header">
+                            Actual vs Predicted Labels
+                            <button class="btn btn-sm btn-light download-btn" data-plot="actual_vs_predicted">
+                                <i class="bi bi-download"></i> Download
+                            </button>
+                        </div>
+                        <div class="card-body">
+                            <div class="plot-container">
+                                <div class="plot-image-container">
+                                    {% if plots_exist.actual_vs_predicted %}
+                                        <img src="{{ url_for('static', filename='actual_vs_predicted.png') }}?v={{ range(1, 100000) | random }}" 
+                                             alt="Actual vs Predicted" class="plot-image">
+                                    {% else %}
+                                        <div class="text-center text-muted">
+                                            <i class="bi bi-image display-1"></i>
+                                            <p>Actual vs Predicted plot not available</p>
+                                        </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            
+                            <div class="plot-details">
+                                <h5><i class="bi bi-info-circle"></i> About Actual vs Predicted</h5>
+                                <p>This scatter plot compares the actual segment labels with the predicted labels, showing how well the model performs across different segments.</p>
+                                <ul>
+                                    <li><strong>Perfect prediction:</strong> Points fall on the diagonal red line</li>
+                                    <li><strong>Deviation:</strong> Distance from diagonal indicates prediction error</li>
+                                    <li><strong>Pattern analysis:</strong> Systematic errors may indicate model bias</li>
+                                    <li>Helps identify segments that are consistently misclassified</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Actions -->
+        <div class="row mt-4 mb-5">
+            <div class="col-12 text-center">
+                <a href="/" class="btn btn-primary btn-lg me-3">
+                    <i class="bi bi-house"></i> Back to Prediction
+                </a>
+                <a href="/evaluation" class="btn btn-outline-primary btn-lg me-3">
+                    <i class="bi bi-speedometer2"></i> Model Evaluation
+                </a>
+                <button id="refreshPlots" class="btn btn-warning btn-lg me-3">
+                    <i class="bi bi-arrow-clockwise"></i> Regenerate Plots
+                </button>
+                <button id="exportReport" class="btn btn-success btn-lg">
+                    <i class="bi bi-file-earmark-pdf"></i> Export Segment Report
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <footer class="mt-5 py-4 bg-light">
+        <div class="container text-center">
+            <p class="mb-0">RFM Segmentation Model - Customer Analytics System</p>
+            <p class="text-muted">© 2023 Customer Analytics Platform. All charts generated using enhanced PCA model.</p>
+        </div>
+    </footer>
+
+    <script>
+        // Theme toggle functionality
+        const themeToggle = document.getElementById('themeToggle');
+        const themeIcon = document.getElementById('themeIcon');
+        const body = document.body;
+        
+        // Check for saved theme or prefer color scheme
+        const savedTheme = localStorage.getItem('theme') || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+        if (savedTheme === 'dark') {
+            body.setAttribute('data-theme', 'dark');
+            themeIcon.className = 'bi bi-sun-fill';
+        }
+        
+        themeToggle.addEventListener('click', () => {
+            if (body.getAttribute('data-theme') === 'dark') {
+                body.removeAttribute('data-theme');
+                themeIcon.className = 'bi bi-moon-fill';
+                localStorage.setItem('theme', 'light');
+            } else {
+                body.setAttribute('data-theme', 'dark');
+                themeIcon.className = 'bi bi-sun-fill';
+                localStorage.setItem('theme', 'dark');
+            }
+        });
+
+        // Tab functionality
+        document.querySelectorAll('.tab').forEach(tab => {
+            tab.addEventListener('click', function() {
+                // Remove active class from all tabs and contents
+                document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+                document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+                
+                // Add active class to clicked tab and corresponding content
+                this.classList.add('active');
+                const tabId = this.getAttribute('data-tab');
+                document.getElementById(tabId).classList.add('active');
+            });
+        });
+
+        // Download plot functionality
+        document.querySelectorAll('.download-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                const plotType = this.getAttribute('data-plot');
+                alert(`Downloading ${plotType} plot...`);
+                // In a real implementation, this would trigger file download
+            });
+        });
+
+        // Refresh plots button functionality
+        document.getElementById("refreshPlots").addEventListener("click", function () {
+            this.innerHTML = '<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> Regenerating...';
+            this.disabled = true;
+
+            // Make API call to regenerate plots
+            fetch('/generate_plots', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.status === 'success') {
+                    alert("Plots regenerated successfully! Page will reload.");
+                    setTimeout(() => {
+                        location.reload();
+                    }, 1000);
+                } else {
+                    alert("Error regenerating plots: " + data.message);
+                    this.innerHTML = '<i class="bi bi-arrow-clockwise"></i> Regenerate Plots';
+                    this.disabled = false;
+                }
+            })
+            .catch(error => {
+                alert("Error regenerating plots: " + error);
+                this.innerHTML = '<i class="bi bi-arrow-clockwise"></i> Regenerate Plots';
+                this.disabled = false;
+            });
+        });
+
+        // Export report functionality
+        document.getElementById("exportReport").addEventListener("click", function () {
+            this.innerHTML = '<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> Generating...';
+            this.disabled = true;
+
+            // Simulate report generation
+            setTimeout(() => {
+                alert("Segment analysis report generated successfully! It would be downloaded in a real implementation.");
+                this.innerHTML = '<i class="bi bi-file-earmark-pdf"></i> Export Segment Report';
+                this.disabled = false;
+            }, 2000);
+        });
+
+        // Auto-refresh plots that might be outdated
+        document.addEventListener('DOMContentLoaded', function() {
+            // Add cache-busting timestamps to plot images
+            document.querySelectorAll('.plot-image').forEach(img => {
+                if (img.src.includes('static/')) {
+                    img.src = img.src.split('?')[0] + '?v=' + new Date().getTime();
+                }
+            });
+        });
+    </script>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

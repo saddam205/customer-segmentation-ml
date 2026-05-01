@@ -1,0 +1,10 @@
+Defaulting to user installation because normal site-packages is not writeable
+Collecting tzdata
+  Downloading tzdata-2025.3-py2.py3-none-any.whl.metadata (1.4 kB)
+Collecting protobuf
+  Downloading protobuf-6.33.5-cp39-abi3-manylinux2014_x86_64.whl.metadata (593 bytes)
+Downloading tzdata-2025.3-py2.py3-none-any.whl (348 kB)
+Downloading protobuf-6.33.5-cp39-abi3-manylinux2014_x86_64.whl (323 kB)
+Installing collected packages: tzdata, protobuf
+
+Successfully installed protobuf-6.33.5 tzdata-2025.3
